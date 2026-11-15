@@ -451,10 +451,7 @@
         // ============================================================================
         // 2. רשימת כתובות גוגל מורשות לגישה לדשבורד הניהול (באתיות קטנות)
         // ============================================================================
-        const ALLOWED_ADMINS = [
-            "ofirbn@gmail.com",
-            "malcadr@gmail.com"
-        ];
+
 
         // Initialization
         let app, auth, db;
@@ -548,7 +545,7 @@
             await signOut(auth);
         };
 
-        if (!window.__PRELOADED_DATA__) {
+		if (!window.__PRELOADED_DATA__) {
             onAuthStateChanged(auth, async (user) => {
                 const authSec = document.getElementById('auth-section');
                 const mainApp = document.getElementById('main-app-content');
@@ -556,25 +553,29 @@
                 const errEl = document.getElementById('auth-error-msg');
 
                 if (user) {
-                    const email = (user.email || "").toLowerCase();
-                    const isAllowed = ALLOWED_ADMINS.map(e => e.toLowerCase()).includes(email);
+                    try {
+                        // ניסיון קריאה מול השרת של Firebase כדי לאמת הרשאת אדמין
+                        const testQuery = query(collection(db, "evaluatees"), orderBy("createdAt", "desc"));
+                        await getDocs(testQuery);
 
-                    if (!isAllowed) {
+                        // אם השרת אישר את הקריאה - המשתמש הוא אדמין מורשה
+                        document.getElementById('admin-email-display').innerText = user.email;
+                        userInfo.classList.remove('hidden');
+                        userInfo.classList.add('flex');
+                        authSec.classList.add('hidden');
+                        mainApp.classList.remove('hidden');
+                        await loadEvaluateesList();
+
+                    } catch (err) {
+                        // השרת דחה את הגישה (המייל אינו מורשה בחוקי Firebase)
+                        console.warn("Unauthorized access attempt:", user.email);
                         await signOut(auth);
-                        errEl.innerText = `גישה נדחתה: החשבון ${email} אינו מוגדר כמנהל מורשה במערכת.`;
+                        errEl.innerText = `גישה נדחתה: החשבון ${user.email} אינו מוגדר כמנהל מורשה בשרת.`;
                         errEl.classList.remove('hidden');
                         authSec.classList.remove('hidden');
                         mainApp.classList.add('hidden');
                         userInfo.classList.add('hidden');
-                        return;
                     }
-
-                    document.getElementById('admin-email-display').innerText = user.email;
-                    userInfo.classList.remove('hidden');
-                    userInfo.classList.add('flex');
-                    authSec.classList.add('hidden');
-                    mainApp.classList.remove('hidden');
-                    await loadEvaluateesList();
                 } else {
                     authSec.classList.remove('hidden');
                     mainApp.classList.add('hidden');
