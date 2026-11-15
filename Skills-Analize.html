@@ -650,9 +650,8 @@
             const radio = document.querySelector(`input[name="subject-gender"][value="${genderVal}"]`);
             if (radio) radio.checked = true;
 
-            // Build Questionnaire URL pointing to Skills.html in the same folder
-            const baseUrl = window.location.href.split('?')[0].replace(/[^/]*$/, 'Skills.html');
-            const shareUrl = `${baseUrl}?id=${selectedEvaluatee.id}`;
+// Build Questionnaire URL pointing directly to Skills.html at the root domain
+const shareUrl = `${window.location.origin}/Skills.html?id=${selectedEvaluatee.id}`;
             linkInput.value = shareUrl;
 
             // Restore saved AI report if exists on evaluatee record
