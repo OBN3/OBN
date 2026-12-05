@@ -1,0 +1,2904 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<meta name="referrer" content="no-referrer">
+<title>OBN-Shop</title>
+<style>
+:root{
+  --accent:#2563eb; --accent-h:#1d4fd8;
+  --bg:#f3f4f6; --panel:#fff; --text:#1b1d22; --muted:#5f6673; --line:#e2e5ea;
+  --stage:#1c1e23; --danger:#b42318;
+  --checker:conic-gradient(#d9dce1 25%,#fff 0 50%,#d9dce1 0 75%,#fff 0);
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{font-family:system-ui,-apple-system,"Segoe UI","Noto Sans Hebrew",Arial,sans-serif;font-size:15px;color:var(--text);background:var(--bg);overflow:hidden;-webkit-tap-highlight-color:transparent}
+button,input,select{font:inherit;color:inherit}
+button{touch-action:manipulation;cursor:pointer}
+[hidden]{display:none!important}
+.ltr{direction:ltr;unicode-bidi:isolate}
+.muted{color:var(--muted)}
+.small{font-size:13px}
+svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.mirror svg{transform:scaleX(-1)}
+
+/* ---------- Layout (mobile first) ---------- */
+.app{display:flex;flex-direction:column;height:100vh;height:100dvh}
+.top{flex:none;display:flex;align-items:center;gap:2px;padding:4px 6px;padding-top:max(4px,env(safe-area-inset-top));background:var(--panel);border-bottom:1px solid var(--line)}
+.brand{white-space:nowrap;font-weight:800;font-size:18px;margin-inline-end:auto;padding-inline:8px;direction:ltr;unicode-bidi:isolate}
+.brand b{color:var(--accent)}
+.ibtn{width:44px;height:44px;display:inline-grid;place-items:center;border:0;background:none;border-radius:10px;padding:0}
+.ibtn:hover:not(:disabled){background:#eef0f4}
+.ibtn:disabled{opacity:.3;cursor:default}
+#btnCompare{-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
+#btnCompare.on{background:var(--accent);color:#fff}
+
+.main{flex:1;display:flex;flex-direction:column;min-height:0}
+.stage{order:1;flex:1;position:relative;min-height:140px;background:var(--stage);overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+.sheet{order:2;flex:none;position:relative;z-index:2;display:flex;flex-direction:column;max-height:46vh;background:var(--panel);border-radius:16px 16px 0 0;margin-top:-12px;box-shadow:0 -4px 18px rgba(0,0,0,.14)}
+.sheet-head{display:flex;flex-direction:column;align-items:center;gap:6px;padding:7px 16px 4px;cursor:pointer;flex:none}
+.grab{width:40px;height:4px;border-radius:2px;background:#c9cdd4}
+.sheet-head h2{margin:0;font-size:15px;align-self:stretch}
+.sheet-body{overflow:auto;padding:2px 16px 14px;overscroll-behavior:contain}
+.sheet.collapsed .sheet-body{display:none}
+.tabs{order:3;flex:none;display:flex;overflow-x:auto;overflow-y:hidden;scrollbar-width:thin;background:var(--panel);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+.tab{flex:1 0 46px;min-height:60px;border:0;background:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:12px;color:var(--muted);padding:4px 2px}
+.tab svg.i{width:26px;height:26px}
+.tab[aria-selected="true"]{color:var(--accent);font-weight:600}
+.tab:disabled{opacity:.35;cursor:default}
+
+@media (min-width:900px){
+  .main{flex-direction:row}
+  .tabs{order:0;flex-direction:column;width:88px;min-height:0;overflow-y:auto;overflow-x:hidden;border-top:0;border-inline-end:1px solid var(--line);padding:8px 0;gap:4px}
+  .tab{flex:none;min-height:74px}
+}
+/* short screens (small laptops, zoomed browsers, phones in landscape): compact side bar */
+@media (min-width:900px) and (max-height:760px){
+  .tabs{padding:4px 0;gap:0}
+  .tab{min-height:56px;font-size:11px;gap:1px}
+  .tab svg.i{width:22px;height:22px}
+  .top{padding-top:2px;padding-bottom:2px}
+}
+@media (max-height:520px){ .actions{position:static} }
+@media (min-width:900px) and (max-height:480px){
+  .tab{min-height:46px}
+  .tab span{display:none}
+}
+@media (min-width:900px){
+  .sheet{order:0;width:360px;max-height:none;margin:0;border-radius:0;box-shadow:none;border-inline-end:1px solid var(--line)}
+  .sheet-head{cursor:default;padding:16px 18px 6px}
+  .sheet-head h2{font-size:17px}
+  .grab{display:none}
+  .sheet.collapsed .sheet-body{display:block}
+  .sheet-body{padding:4px 18px 18px}
+  .stage{order:0}
+}
+
+/* ---------- Controls ---------- */
+.btn{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:#fff;display:inline-flex;align-items:center;justify-content:center;gap:6px;font-weight:500}
+.btn:hover:not(:disabled){background:#f5f6f8}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.primary:hover:not(:disabled){background:var(--accent-h)}
+.btn:disabled{opacity:.4;cursor:default}
+.btn.danger{color:var(--danger)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.row.fill>.btn{flex:1}
+.group{padding:12px 0;border-bottom:1px solid var(--line)}
+.group:last-child{border-bottom:0}
+.glabel{font-weight:600;margin-bottom:8px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.glabel .grow{margin-inline-start:auto}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{min-height:40px;min-width:44px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:#fff;font-size:14px}
+.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+.chip:disabled{opacity:.35;cursor:default}
+.tool{flex:1;min-width:68px;min-height:58px;flex-direction:column;gap:3px;font-size:12px;padding:4px 6px}
+.linkbtn{border:0;background:none;color:var(--accent);padding:6px 4px;min-height:32px;font-size:13px}
+.linkbtn:disabled{color:var(--muted);opacity:.5;cursor:default}
+input[type=range]{width:100%;height:32px;accent-color:var(--accent);margin:0}
+input[type=text],input[type=number]{min-height:44px;border:1px solid var(--line);border-radius:10px;padding:0 10px;background:#fff;width:100%;min-width:0}
+input[type=color]{width:44px;height:40px;border:1px solid var(--line);border-radius:10px;padding:2px;background:#fff}
+.field{display:flex;align-items:center;gap:6px}
+.card{background:#f7f8fa;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:10px 0}
+dl.info{display:grid;grid-template-columns:auto 1fr;gap:5px 14px;margin:0}
+dl.info dt{color:var(--muted)}
+dl.info dd{margin:0;word-break:break-all}
+.note{font-size:13px;color:var(--muted);margin:8px 0 0;line-height:1.5}
+.stat{display:flex;justify-content:space-between;gap:8px;padding:3px 0}
+.stat b{font-weight:600}
+.suffix{color:var(--muted);direction:ltr}
+.actions{position:sticky;bottom:-14px;z-index:1;background:var(--panel);margin:0 -16px -14px;padding:10px 16px 14px;border-top:1px solid var(--line)}
+.actions .stat{font-size:14px}
+@media (min-width:900px){.actions{bottom:-18px;margin:0 -18px -18px;padding:12px 18px 18px}}
+.applybar{position:sticky;top:-2px;z-index:1;background:var(--panel);margin:0 -16px;padding:6px 16px 10px;border-bottom:1px solid var(--line)}
+@media (min-width:900px){.applybar{margin:0 -18px;padding:6px 18px 10px}}
+.applybar .btn{width:100%}
+
+/* adjust */
+.adj{padding:8px 0}
+.adj .glabel{margin-bottom:0}
+.subhead{font-weight:700;font-size:15px;margin:2px 0 4px;display:flex;align-items:center;gap:8px}
+.subhead .grow{margin-inline-start:auto}
+
+/* text */
+textarea{font:inherit;color:inherit;width:100%;min-height:64px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:#fff;resize:vertical;line-height:1.4}
+.swatches{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.sw{width:32px;height:32px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #c9cdd4;padding:0}
+.sw[aria-pressed="true"]{box-shadow:0 0 0 2px var(--accent)}
+.fx{border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin-top:10px}
+.fx .glabel{margin-bottom:4px}
+.fx-body{margin-top:6px}
+.tgl{display:inline-flex;align-items:center;gap:8px;font-weight:600;cursor:pointer;min-height:36px}
+.tgl input{width:20px;height:20px;accent-color:var(--accent);margin:0}
+.chip.fnt{font-size:15px}
+/* signatures */
+.sig-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:10px}
+.sig-card{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff;display:flex;flex-direction:column}
+.sig-thumb{height:84px;border:0;padding:6px;display:grid;place-items:center;background-color:#fff;background-image:var(--checker);background-size:12px 12px;width:100%}
+.sig-thumb img{max-width:100%;max-height:72px;object-fit:contain}
+.sig-thumb:disabled{cursor:default}
+.sig-name{font-size:13px;padding:6px 8px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sig-actions{display:flex;justify-content:space-between;align-items:center;padding:2px 2px 2px 4px}
+.sig-actions>span{display:flex}
+.sig-actions .ibtn{width:38px;height:40px}
+.sig-actions .ibtn svg.i{width:19px;height:19px}
+.sig-actions .add{white-space:nowrap;font-size:13px;font-weight:600;color:var(--accent);border:0;background:none;min-height:40px;padding:0 8px}
+.sig-actions .add:disabled{color:var(--muted);opacity:.5}
+.qp{display:grid;grid-template-columns:repeat(3,52px);grid-template-rows:repeat(3,40px);gap:6px;direction:ltr}
+.qp button{border:1px solid var(--line);border-radius:8px;background:#fff;display:grid;place-items:center;padding:0}
+.qp button::after{content:"";width:10px;height:10px;border-radius:2px;background:var(--accent)}
+.qp .tl{grid-area:1/1}.qp .tr{grid-area:1/3}.qp .c{grid-area:2/2}.qp .bl{grid-area:3/1}.qp .br{grid-area:3/3}
+.qp-wrap{display:flex;gap:14px;align-items:center}
+.warnbox{background:#fff7e6;border:1px solid #f5d38a;border-radius:10px;padding:8px 10px;font-size:13px;line-height:1.5;margin-top:10px}
+
+/* ---------- Stage ---------- */
+#view{position:absolute;background-color:#fff;background-image:var(--checker);background-size:16px 16px;box-shadow:0 2px 14px rgba(0,0,0,.45)}
+#cropLayer{position:absolute;cursor:crosshair;touch-action:none}
+#maskWrap{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+#maskHole{position:absolute;box-shadow:0 0 0 9999px rgba(0,0,0,.55)}
+#cropBox{position:absolute;outline:1.5px solid #fff;cursor:move;touch-action:none}
+#cropBox .g{position:absolute;background:rgba(255,255,255,.5);pointer-events:none}
+#cropBox .gv{top:0;bottom:0;width:1px}
+#cropBox .gh{left:0;right:0;height:1px}
+#cropBox .gv1{left:33.333%}#cropBox .gv2{left:66.666%}
+#cropBox .gh1{top:33.333%}#cropBox .gh2{top:66.666%}
+#cropBox .h{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;display:grid;place-items:center;touch-action:none}
+#cropBox .h::after{content:"";display:block;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.35),0 1px 4px rgba(0,0,0,.4);border-radius:3px}
+#cropBox .h.c::after{width:16px;height:16px}
+#cropBox .h.e-n::after,#cropBox .h.e-s::after{width:26px;height:6px}
+#cropBox .h.e-w::after,#cropBox .h.e-e::after{width:6px;height:26px}
+#cropBox .h[data-h=nw]{left:0;top:0;cursor:nwse-resize}
+#cropBox .h[data-h=ne]{left:100%;top:0;cursor:nesw-resize}
+#cropBox .h[data-h=sw]{left:0;top:100%;cursor:nesw-resize}
+#cropBox .h[data-h=se]{left:100%;top:100%;cursor:nwse-resize}
+#cropBox .h[data-h=n]{left:50%;top:0;cursor:ns-resize}
+#cropBox .h[data-h=s]{left:50%;top:100%;cursor:ns-resize}
+#cropBox .h[data-h=w]{left:0;top:50%;cursor:ew-resize}
+#cropBox .h[data-h=e]{left:100%;top:50%;cursor:ew-resize}
+#cropBox.locked .h.edge{display:none}
+#cropBox.drawing .h,#cropBox.drawing .g{display:none}
+#sizeTag{position:absolute;top:8px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.65);color:#fff;font-size:12px;padding:3px 8px;border-radius:6px;white-space:nowrap;pointer-events:none;direction:ltr}
+#cropHint{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.72);color:#fff;font-size:13px;padding:5px 12px;border-radius:8px;white-space:nowrap;pointer-events:none;z-index:3;max-width:92%;overflow:hidden;text-overflow:ellipsis}
+
+#sigLayer,#vigLayer,#blurLayer{position:absolute;inset:0;touch-action:none}
+#blurLayer{cursor:crosshair}
+.bz{position:absolute;outline:1.5px dashed rgba(255,255,255,.75);box-shadow:0 0 0 1px rgba(0,0,0,.35);cursor:move}
+.bz.ell{border-radius:50%}
+.bz.sel{outline:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.5),0 0 0 4px rgba(37,99,235,.55)}
+.bz .bh{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;display:grid;place-items:center;border:0;background:none;padding:0;touch-action:none}
+.bz .bh.scl{left:100%;top:100%;cursor:nwse-resize}
+.bz .bh.scl::after{content:"";width:16px;height:16px;border-radius:3px;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.35),0 1px 4px rgba(0,0,0,.4)}
+.bz .bh.del{left:0;top:0;cursor:pointer}
+.bz .bh.del span{width:24px;height:24px;border-radius:50%;background:var(--danger);color:#fff;display:grid;place-items:center;font-size:16px;line-height:1;box-shadow:0 1px 4px rgba(0,0,0,.4)}
+.bz.ell .bh.scl{left:85.36%;top:85.36%}
+.bz.ell .bh.del{left:14.64%;top:14.64%}
+#vigLayer{cursor:crosshair}
+#vigDot{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;display:grid;place-items:center;pointer-events:none}
+#vigDot::before{content:"";width:22px;height:22px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.5),inset 0 0 0 1px rgba(0,0,0,.5)}
+#vigDot::after{content:"";position:absolute;width:4px;height:4px;border-radius:50%;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.5)}
+#sigSel{position:absolute;outline:1.5px dashed #fff;box-shadow:0 0 0 1px rgba(0,0,0,.45);cursor:move;transform-origin:50% 50%}
+#sigSel .sh{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;display:grid;place-items:center;touch-action:none;border:0;background:none;padding:0}
+#sigSel .sh::after{content:"";display:block;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.35),0 1px 4px rgba(0,0,0,.4)}
+#sigSel .scl{left:100%;top:100%;cursor:nwse-resize}
+#sigSel .scl::after{border-radius:3px}
+#sigSel .rot{left:50%;top:-30px;cursor:grab}
+#sigSel .rot::before{content:"";position:absolute;left:50%;top:30px;width:1.5px;height:8px;background:#fff}
+#sigSel .del{left:0;top:0;cursor:pointer}
+#sigSel .del::after{display:none}
+#sigSel .del span{width:24px;height:24px;border-radius:50%;background:var(--danger);color:#fff;display:grid;place-items:center;font-size:16px;line-height:1;box-shadow:0 1px 4px rgba(0,0,0,.4)}
+
+#empty{position:absolute;inset:0;display:grid;place-items:center;padding:20px;color:#e8eaee;text-align:center}
+.drop{border:2px dashed #5a606b;border-radius:18px;padding:26px 18px;max-width:440px;width:100%}
+.drop svg.i{width:48px;height:48px;stroke-width:1.4;opacity:.85}
+.drop .lead{font-size:18px;font-weight:600;margin:8px 0 16px}
+.drop .row{justify-content:center}
+.drop .muted{color:#b5bac3}
+#dropHint{position:absolute;inset:10px;border:3px dashed var(--accent);border-radius:16px;background:rgba(37,99,235,.18);display:grid;place-items:center;color:#fff;font-size:20px;font-weight:600;pointer-events:none;z-index:5}
+#origBadge{position:absolute;top:10px;inset-inline-start:10px;background:rgba(0,0,0,.72);color:#fff;padding:4px 10px;border-radius:8px;font-size:13px;z-index:4}
+#busy{position:absolute;inset:0;display:grid;place-items:center;background:rgba(0,0,0,.35);z-index:6}
+.spin{width:38px;height:38px;border:4px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:sp 1s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(86px + env(safe-area-inset-bottom));background:#1f2329;color:#fff;padding:10px 16px;border-radius:12px;max-width:min(92vw,520px);font-size:14px;line-height:1.45;box-shadow:0 6px 20px rgba(0,0,0,.25);opacity:0;pointer-events:none;transition:opacity .2s;z-index:50;text-align:center}
+#toast.show{opacity:1}
+#toast.err{background:var(--danger)}
+@media (min-width:900px){#toast{bottom:24px}}
+
+.touch-only{display:none!important}
+@media (pointer:coarse){.touch-only{display:inline-flex!important}.desk-only{display:none!important}}
+
+/* ---------- Dialogs ---------- */
+dialog{border:0;border-radius:16px;padding:0;box-shadow:0 20px 60px rgba(0,0,0,.35);color:var(--text)}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+dialog#help{width:min(660px,94vw);max-height:88vh}
+dialog#confirmDlg{width:min(420px,92vw)}
+.cd-body{padding:20px 20px 8px;line-height:1.55}
+.cd-body h2{margin:0 0 8px;font-size:18px}
+.cd-body p{margin:0;color:var(--muted)}
+.cd-actions{display:flex;gap:8px;padding:16px 20px 20px}
+.cd-actions .btn{flex:1}
+.btn.danger-fill{background:var(--danger);border-color:var(--danger);color:#fff}
+.help-head{position:sticky;top:0;background:#fff;display:flex;align-items:center;padding:8px;padding-inline-start:18px;border-bottom:1px solid var(--line)}
+.help-head h2{margin:0;font-size:18px;margin-inline-end:auto}
+.help-body{padding:6px 18px 18px;line-height:1.6}
+.help-body h3{font-size:16px;margin:18px 0 6px}
+.help-body ul,.help-body ol{padding-inline-start:20px;margin:6px 0}
+.help-body table{border-collapse:collapse;width:100%;font-size:14px}
+.help-body td{border-bottom:1px solid var(--line);padding:6px 4px;vertical-align:top}
+kbd{font-family:ui-monospace,Consolas,monospace;font-size:12px;background:#f1f2f5;border:1px solid #d6d9de;border-bottom-width:2px;border-radius:5px;padding:1px 5px;direction:ltr;unicode-bidi:isolate;white-space:nowrap}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="brand"><b>OBN</b>-Shop</div>
+    <button class="ibtn mirror" id="btnUndo" title="ביטול (Ctrl+Z)" aria-label="ביטול" disabled><i data-icon="undo"></i></button>
+    <button class="ibtn mirror" id="btnRedo" title="ביצוע מחדש (Ctrl+Y)" aria-label="ביצוע מחדש" disabled><i data-icon="redo"></i></button>
+    <button class="ibtn" id="btnCompare" title="לפני/אחרי: החזיקו לחוץ כדי לראות את המקור" aria-label="לפני/אחרי. החזיקו לחוץ כדי לראות את המקור" disabled><i data-icon="compare"></i></button>
+    <button class="ibtn" id="btnReset" title="חזרה למקור" aria-label="חזרה למקור" disabled><i data-icon="restore"></i></button>
+    <button class="ibtn" id="btnHelp" title="עזרה" aria-label="עזרה"><i data-icon="help"></i></button>
+  </header>
+
+  <div class="main">
+    <nav class="tabs" role="tablist" aria-label="כלים">
+      <button class="tab" role="tab" data-tab="open" aria-selected="true"><i data-icon="open"></i><span>פתיחה</span></button>
+      <button class="tab" role="tab" data-tab="crop" aria-selected="false" disabled><i data-icon="crop"></i><span>חיתוך</span></button>
+      <button class="tab" role="tab" data-tab="adjust" aria-selected="false" disabled><i data-icon="adjust"></i><span>כוונון</span></button>
+      <button class="tab" role="tab" data-tab="text" aria-selected="false" disabled><i data-icon="text"></i><span>טקסט</span></button>
+      <button class="tab" role="tab" data-tab="blur" aria-selected="false" disabled><i data-icon="blur"></i><span>הסתרה</span></button>
+      <button class="tab" role="tab" data-tab="sign" aria-selected="false"><i data-icon="sign"></i><span>חתימות</span></button>
+      <button class="tab" role="tab" data-tab="export" aria-selected="false" disabled><i data-icon="export"></i><span>יצוא</span></button>
+    </nav>
+
+    <aside class="sheet" id="sheet">
+      <div class="sheet-head" id="sheetHead"><span class="grab" aria-hidden="true"></span><h2 id="sheetTitle">פתיחה</h2></div>
+      <div class="sheet-body">
+
+        <!-- ===== Tab 1: Open ===== -->
+        <section data-panel="open">
+          <div class="group">
+            <div class="row fill">
+              <button class="btn primary" data-act="pick"><i data-icon="open"></i><span class="touch-only">גלריה</span><span class="desk-only">בחירת קובץ</span></button>
+              <button class="btn touch-only" data-act="camera"><i data-icon="camera"></i>צילום</button>
+            </div>
+            <p class="note desk-only">אפשר גם לגרור תמונה לחלון או להדביק אותה עם <kbd>Ctrl+V</kbd>.</p>
+            <p class="note desk-only">כשכבר פתוחה תמונה, <kbd>Ctrl+V</kbd> מדביק את התמונה החדשה <b>כשכבה מעליה</b>, ואפשר לבטל עם <kbd>Ctrl+Z</kbd>. כדי להחליף תמונה, השתמשו ב"בחירת קובץ".</p>
+            <p class="note">פורמטים נתמכים: <span class="ltr">JPG, PNG, WebP</span>.</p>
+          </div>
+          <div class="card" id="fileInfo" hidden>
+            <dl class="info">
+              <dt>קובץ</dt><dd id="fiName" class="ltr"></dd>
+              <dt>פורמט</dt><dd id="fiFmt" class="ltr"></dd>
+              <dt>מידות</dt><dd id="fiDims" class="ltr"></dd>
+              <dt>גודל</dt><dd id="fiSize" class="ltr"></dd>
+            </dl>
+          </div>
+          <p class="note">🔒 העיבוד מתבצע בדפדפן בלבד. התמונה לא יוצאת מהמכשיר.</p>
+        </section>
+
+        <!-- ===== Tab 2: Crop & rotate ===== -->
+        <section data-panel="crop" hidden>
+          <div class="applybar">
+            <button class="btn primary" id="btnCropApply"><i data-icon="check"></i>החלת חיתוך <span class="desk-only small" style="opacity:.85">(Enter)</span></button>
+            <button class="btn" id="btnCropEdit" hidden><i data-icon="crop"></i>עריכת החיתוך</button>
+          </div>
+          <div class="group">
+            <div class="glabel">יחס גובה-רוחב <span id="ratioNow" class="muted ltr"></span></div>
+            <div class="chips" id="ratioChips"></div>
+            <div class="card" id="customBox" hidden>
+              <div class="chips" style="margin-bottom:8px">
+                <button class="chip" data-cm="ratio" aria-pressed="true">לפי יחס</button>
+                <button class="chip" data-cm="px" aria-pressed="false">לפי פיקסלים</button>
+              </div>
+              <div id="cmRatio">
+                <div class="field" dir="ltr">
+                  <input type="number" id="crA" min="0.01" step="any" inputmode="decimal" placeholder="רוחב" aria-label="רוחב (חלק ביחס)">
+                  <span>:</span>
+                  <input type="number" id="crB" min="0.01" step="any" inputmode="decimal" placeholder="גובה" aria-label="גובה (חלק ביחס)">
+                  <button class="btn" id="crApply">החלה</button>
+                </div>
+                <p class="note">למשל <span class="ltr">5:4</span> או <span class="ltr">2.35:1</span></p>
+              </div>
+              <div id="cmPx" hidden>
+                <div class="field" dir="ltr">
+                  <input type="number" id="cpW" min="1" step="1" inputmode="numeric" placeholder="רוחב" aria-label="רוחב בפיקסלים">
+                  <span>×</span>
+                  <input type="number" id="cpH" min="1" step="1" inputmode="numeric" placeholder="גובה" aria-label="גובה בפיקסלים">
+                  <button class="btn" id="cpApply">החלה</button>
+                </div>
+                <p class="note">מסגרת בגודל מדויק בפיקסלים. אפשר להזיז אותה על התמונה.</p>
+              </div>
+            </div>
+            <div class="row" style="margin-top:10px">
+              <button class="btn" id="btnSwap"><i data-icon="swap"></i>החלפת אורך/רוחב</button>
+              <button class="btn" id="btnCropReset">איפוס חיתוך</button>
+            </div>
+            <p class="note">אפשר לסמן חיתוך חדש ישירות על התמונה: גוררים מחוץ למסגרת. היחס שנבחר נשמר גם בסימון.</p>
+          </div>
+          <div class="group">
+            <div class="glabel">סיבוב והיפוך</div>
+            <div class="row">
+              <button class="btn tool" id="btnRotL"><i data-icon="rotl"></i>סיבוב שמאלה</button>
+              <button class="btn tool" id="btnRotR"><i data-icon="rotr"></i>סיבוב ימינה</button>
+              <button class="btn tool" id="btnFlipH"><i data-icon="fliph"></i>היפוך אופקי</button>
+              <button class="btn tool" id="btnFlipV"><i data-icon="flipv"></i>היפוך אנכי</button>
+            </div>
+          </div>
+          <div class="group">
+            <div class="glabel">יישור <output id="angleOut" class="ltr muted">0.0°</output><button class="linkbtn grow" id="btnAngle0">איפוס</button></div>
+            <input type="range" id="angle" min="-45" max="45" step="0.1" value="0" dir="ltr" aria-label="זווית יישור">
+            <p class="note">השוליים הריקים נחתכים אוטומטית.</p>
+          </div>
+        </section>
+
+        <!-- ===== Tab 3: Adjust ===== -->
+        <section data-panel="adjust" hidden>
+          <div class="group" id="adjList"></div>
+          <div class="group" id="vigGroup">
+            <div class="subhead">וינייט <button class="linkbtn grow" id="vigReset">איפוס וינייט</button></div>
+            <div class="adj">
+              <div class="glabel">עוצמה <output class="ltr muted" id="vigAOut">0</output></div>
+              <input type="range" id="vigA" min="0" max="100" step="1" value="0" dir="ltr" aria-label="עוצמת הווינייט">
+            </div>
+            <div class="adj">
+              <div class="glabel">ריכוך <span class="muted small ltr">(Feather)</span> <output class="ltr muted" id="vigFOut">50</output></div>
+              <input type="range" id="vigF" min="0" max="100" step="1" value="50" dir="ltr" aria-label="ריכוך הווינייט">
+            </div>
+            <div class="glabel" style="margin-top:6px">צבע</div>
+            <div class="chips" id="vigCol">
+              <button class="chip" data-vc="k" aria-pressed="true">שחור</button>
+              <button class="chip" data-vc="w" aria-pressed="false">לבן</button>
+            </div>
+            <div class="glabel" style="margin-top:12px">מרכז <span class="muted small" id="vigPos"></span><button class="linkbtn grow" id="vigCenter">איפוס למרכז</button></div>
+            <p class="note" style="margin-top:0">גררו או הקישו על התמונה כדי להזיז את מרכז הווינייט.</p>
+          </div>
+          <p class="note">הכוונון והווינייט חלים על התמונה בלבד, לא על החתימות.</p>
+        </section>
+
+        <!-- ===== Tab: Text ===== -->
+        <section data-panel="text" hidden>
+          <div class="group">
+            <button class="btn primary" id="btnAddText" style="width:100%"><i data-icon="plus"></i>הוספת טקסט</button>
+            <p class="note" id="txtHint"></p>
+          </div>
+          <div id="txtControls" hidden>
+            <div class="group">
+              <label class="glabel" for="txtInput">הטקסט</label>
+              <textarea id="txtInput" dir="auto" rows="2" spellcheck="false" placeholder="הקלידו כאן…"></textarea>
+            </div>
+            <div class="group">
+              <div class="glabel">גופן</div>
+              <div class="chips" id="txtFont"></div>
+              <p class="note">הגופנים הם גופני המערכת, ולכן המראה עשוי להשתנות מעט בין מכשירים.</p>
+              <div class="glabel" style="margin-top:10px">סגנון ויישור</div>
+              <div class="chips">
+                <button class="chip" id="txtBold" style="font-weight:800">B</button>
+                <button class="chip" id="txtItalic" style="font-style:italic;font-family:Georgia,serif">I</button>
+                <span style="width:8px"></span>
+                <button class="chip" data-al="right">ימין</button>
+                <button class="chip" data-al="center">מרכז</button>
+                <button class="chip" data-al="left">שמאל</button>
+              </div>
+              <div class="adj">
+                <div class="glabel">גודל <output class="ltr muted" id="txtSizeOut"></output></div>
+                <input type="range" id="txtSize" min="1" max="40" step="0.5" dir="ltr" aria-label="גודל הטקסט">
+              </div>
+              <div class="glabel">צבע</div>
+              <div class="swatches" data-swatch="col">
+                <input type="color" id="txtColor" aria-label="צבע הטקסט">
+              </div>
+              <div class="adj">
+                <div class="glabel">שקיפות <output class="ltr muted" id="txtOpOut"></output></div>
+                <input type="range" id="txtOp" min="10" max="100" step="1" dir="ltr" aria-label="שקיפות הטקסט">
+              </div>
+            </div>
+            <div class="group">
+              <div class="fx">
+                <label class="tgl"><input type="checkbox" id="stOn"> קו מתאר <span class="muted small ltr">(Contour)</span></label>
+                <div class="fx-body" id="stBody">
+                  <div class="swatches" data-swatch="st"><input type="color" id="stColor" aria-label="צבע קו המתאר"></div>
+                  <div class="adj"><div class="glabel">עובי <output class="ltr muted" id="stWOut"></output></div>
+                    <input type="range" id="stW" min="1" max="100" step="1" dir="ltr" aria-label="עובי קו המתאר"></div>
+                </div>
+              </div>
+              <div class="fx">
+                <label class="tgl"><input type="checkbox" id="shOn"> צל</label>
+                <div class="fx-body" id="shBody">
+                  <div class="swatches" data-swatch="sh"><input type="color" id="shColor" aria-label="צבע הצל"></div>
+                  <div class="adj"><div class="glabel">ריכוך <output class="ltr muted" id="shBOut"></output></div>
+                    <input type="range" id="shB" min="0" max="100" step="1" dir="ltr" aria-label="ריכוך הצל"></div>
+                  <div class="adj"><div class="glabel">מרחק <output class="ltr muted" id="shDOut"></output></div>
+                    <input type="range" id="shD" min="0" max="100" step="1" dir="ltr" aria-label="מרחק הצל"></div>
+                  <div class="adj"><div class="glabel">עוצמה <output class="ltr muted" id="shAOut"></output></div>
+                    <input type="range" id="shA" min="10" max="100" step="1" dir="ltr" aria-label="עוצמת הצל"></div>
+                </div>
+              </div>
+              <div class="fx">
+                <label class="tgl"><input type="checkbox" id="bgOn"> רקע מאחורי הטקסט</label>
+                <div class="fx-body" id="bgBody">
+                  <div class="swatches" data-swatch="bg"><input type="color" id="tbgColor" aria-label="צבע הרקע"></div>
+                  <div class="adj"><div class="glabel">אטימות <output class="ltr muted" id="tbgAOut"></output></div>
+                    <input type="range" id="tbgA" min="10" max="100" step="1" dir="ltr" aria-label="אטימות הרקע"></div>
+                </div>
+              </div>
+            </div>
+            <div class="group">
+              <div class="glabel">הצבה מהירה</div>
+              <div class="qp-wrap">
+                <div class="qp" data-qp></div>
+                <p class="note" style="margin:0">הטקסט יוצב עם שוליים קבועים מהקצה.</p>
+              </div>
+              <div class="row" style="margin-top:12px">
+                <button class="btn" id="btnTxtDup"><i data-icon="plus"></i>שכפול</button>
+                <button class="btn danger" id="btnTxtRemove"><i data-icon="trash"></i>מחיקת הטקסט</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===== Tab: Blur / pixelate ===== -->
+        <section data-panel="blur" hidden>
+          <div class="group">
+            <p class="note" style="margin-top:0" id="blurHint"></p>
+          </div>
+          <div class="group">
+            <div class="glabel">סוג</div>
+            <div class="chips" id="blurMode">
+              <button class="chip" data-bm="blur">טשטוש</button>
+              <button class="chip" data-bm="pixel">פיקסלים</button>
+              <button class="chip" data-bm="solid">כיסוי מלא</button>
+            </div>
+            <div class="glabel" style="margin-top:12px">צורה</div>
+            <div class="chips" id="blurShape">
+              <button class="chip" data-bs="rect">מלבן</button>
+              <button class="chip" data-bs="ell">אליפסה</button>
+            </div>
+            <div class="adj" id="blurStrRow">
+              <div class="glabel">עוצמה <output class="ltr muted" id="blurStrOut"></output></div>
+              <input type="range" id="blurStr" min="10" max="100" step="1" dir="ltr" aria-label="עוצמת ההסתרה">
+            </div>
+            <div class="glabel" id="blurColRow" style="margin-top:8px">צבע הכיסוי
+              <input type="color" id="blurCol" value="#000000" aria-label="צבע הכיסוי">
+            </div>
+            <p class="note" id="blurScope"></p>
+          </div>
+          <div class="group">
+            <div class="row">
+              <button class="btn danger" id="btnBlurDel"><i data-icon="trash"></i>מחיקת האזור</button>
+              <button class="btn" id="btnBlurClear">מחיקת כל האזורים</button>
+            </div>
+            <p class="note">ההסתרה נשמרת בקובץ המיוצא בלבד. התמונה המקורית לא משתנה. טקסט וחתימות מוצגים מעל האזורים המוסתרים.</p>
+          </div>
+        </section>
+
+        <!-- ===== Tab 4: Signatures ===== -->
+        <section data-panel="sign" hidden>
+          <div class="group" id="sigOnImage">
+            <div class="glabel">על התמונה <span id="sigCount" class="muted small"></span></div>
+            <p class="note" id="sigHint" style="margin-top:0"></p>
+            <div id="sigControls">
+              <div class="glabel" style="margin-top:10px">הצבה מהירה</div>
+              <div class="qp-wrap">
+                <div class="qp" id="qp" data-qp></div>
+                <p class="note" style="margin:0">החתימה תוצב עם שוליים קבועים מהקצה.</p>
+              </div>
+              <div class="glabel" style="margin-top:14px">שקיפות <output id="opOut" class="ltr muted">100%</output></div>
+              <input type="range" id="sigOp" min="10" max="100" step="1" value="100" aria-label="שקיפות החתימה">
+              <div class="row" style="margin-top:8px">
+                <button class="btn danger" id="btnSigRemove"><i data-icon="trash"></i>הסרה מהתמונה</button>
+              </div>
+            </div>
+          </div>
+          <div class="group">
+            <div class="glabel">הספרייה שלי
+              <button class="btn grow" id="btnSigUpload" style="min-height:40px"><i data-icon="plus"></i>העלאת חתימה</button>
+            </div>
+            <div id="sigWarn" class="warnbox" hidden></div>
+            <div class="sig-grid" id="sigGrid"></div>
+            <p class="note" id="sigEmpty">עדיין אין חתימות. העלו קובץ <span class="ltr">PNG</span> עם רקע שקוף.</p>
+          </div>
+          <div class="group">
+            <div class="glabel">גיבוי ומעבר בין מכשירים</div>
+            <div class="row fill">
+              <button class="btn" id="btnSigBackup"><i data-icon="export"></i>גיבוי לקובץ</button>
+              <button class="btn" id="btnSigRestore"><i data-icon="upload"></i>שחזור מקובץ</button>
+            </div>
+            <p class="note">קובץ הגיבוי (<span class="ltr">JSON</span>) מכיל את כל החתימות עם השמות שלהן, בדיוק כפי שהועלו, כולל השקיפות.</p>
+            <p class="note">⚠️ החתימות נשמרות רק בדפדפן הזה, במכשיר הזה ובכתובת הזו. ניקוי נתוני הדפדפן ימחק אותן. שמרו קובץ גיבוי, והשתמשו בו כדי להעביר את החתימות למכשיר אחר.</p>
+          </div>
+        </section>
+
+        <!-- ===== Tab 5: Export ===== -->
+        <section data-panel="export" hidden>
+          <div class="group">
+            <div class="glabel">יעד מהיר</div>
+            <div class="chips" id="presetChips"></div>
+            <p class="note" id="presetNote">בחירת יעד קובעת פורמט, איכות ורזולוציה. אפשר לשנות כל הגדרה אחר כך.</p>
+          </div>
+          <div class="group">
+            <div class="glabel">פורמט</div>
+            <div class="chips" id="fmtChips">
+              <button class="chip ltr" data-fmt="jpeg">JPG</button>
+              <button class="chip ltr" data-fmt="png">PNG</button>
+              <button class="chip ltr" data-fmt="webp" id="webpChip" hidden>WebP</button>
+            </div>
+            <div id="qRow" style="margin-top:12px">
+              <div class="glabel">איכות <output id="qOut" class="ltr muted">90%</output></div>
+              <input type="range" id="quality" min="10" max="100" step="1" value="90" aria-label="איכות">
+            </div>
+            <p class="note" id="pngNote" hidden>PNG שומר את התמונה ללא אובדן איכות, ולכן הקובץ גדול יותר. אפשר להקטין אותו באמצעות רזולוציה נמוכה יותר.</p>
+          </div>
+          <div class="group">
+            <div class="glabel">רזולוציה <span class="muted small">(לפי הצלע הארוכה)</span></div>
+            <div class="chips" id="resChips">
+              <button class="chip" data-res="orig">מקורית</button>
+              <button class="chip ltr" data-res="2048">2048</button>
+              <button class="chip ltr" data-res="1600">1600</button>
+              <button class="chip ltr" data-res="1080">1080</button>
+              <button class="chip" data-res="custom">מותאמת</button>
+            </div>
+            <div class="field" id="resCustomRow" style="margin-top:8px" hidden>
+              <input type="number" id="resCustom" min="16" step="1" inputmode="numeric" placeholder="למשל 1200" aria-label="אורך הצלע הארוכה בפיקסלים">
+              <span class="suffix">px</span>
+            </div>
+          </div>
+          <div class="group" id="bgRow">
+            <div class="glabel">רקע לשטחים שקופים</div>
+            <div class="row">
+              <button class="chip" id="bgWhite">לבן</button>
+              <label class="row" style="gap:6px">צבע אחר <input type="color" id="bgColor" value="#ffffff" aria-label="צבע רקע"></label>
+            </div>
+            <p class="note">ב-<span class="ltr">JPG</span> אין שקיפות, ולכן שטחים שקופים ימולאו בצבע הזה.</p>
+          </div>
+          <div class="group">
+            <div class="glabel">שם הקובץ</div>
+            <div class="field">
+              <input type="text" id="fname" dir="ltr" spellcheck="false" autocomplete="off" aria-label="שם הקובץ">
+              <span class="suffix" id="fext">.jpg</span>
+            </div>
+          </div>
+          <p class="note">נתוני <span class="ltr">EXIF</span>, כולל מיקום, לא נשמרים בקובץ המיוצא.</p>
+          <div class="actions">
+            <div class="stat"><span class="muted">מידות הקובץ</span><b id="outDims" class="ltr">—</b></div>
+            <div class="stat"><span class="muted">גודל משוער</span><b id="outSize" class="ltr">—</b></div>
+            <p class="note" id="limitNote" hidden></p>
+            <div class="row fill" style="margin-top:8px">
+              <button class="btn primary" id="btnShare" hidden><i data-icon="share"></i>שיתוף</button>
+              <button class="btn" id="btnDownload"><i data-icon="export"></i>הורדה</button>
+            </div>
+            <div class="row fill" style="margin-top:8px" id="copyRow">
+              <button class="btn" id="btnCopy"><i data-icon="copy"></i>העתקה ללוח <span class="desk-only small muted">(Ctrl+C)</span></button>
+            </div>
+          </div>
+        </section>
+
+      </div>
+    </aside>
+
+    <section class="stage" id="stage" aria-label="אזור התמונה">
+      <canvas id="view" hidden></canvas>
+      <div id="cropLayer" hidden>
+        <div id="maskWrap"><div id="maskHole"></div></div>
+        <div id="cropBox">
+          <div class="g gv gv1"></div><div class="g gv gv2"></div><div class="g gh gh1"></div><div class="g gh gh2"></div>
+          <div id="sizeTag"></div>
+          <div class="h c" data-h="nw"></div><div class="h c" data-h="ne"></div><div class="h c" data-h="sw"></div><div class="h c" data-h="se"></div>
+          <div class="h edge e-n" data-h="n"></div><div class="h edge e-s" data-h="s"></div><div class="h edge e-w" data-h="w"></div><div class="h edge e-e" data-h="e"></div>
+        </div>
+      </div>
+      <div id="cropHint" hidden></div>
+      <div id="vigLayer" hidden><div id="vigDot"></div></div>
+      <div id="blurLayer" hidden></div>
+      <div id="sigLayer" hidden>
+        <div id="sigSel" hidden>
+          <div class="sh rot" data-sh="rot" title="סיבוב"></div>
+          <div class="sh scl" data-sh="scl" title="שינוי גודל"></div>
+          <button class="sh del" data-sh="del" title="הסרה מהתמונה" aria-label="הסרת החתימה מהתמונה"><span>×</span></button>
+        </div>
+      </div>
+      <div id="empty">
+        <div class="drop">
+          <i data-icon="open"></i>
+          <p class="lead">פתחו תמונה כדי להתחיל</p>
+          <div class="row">
+            <button class="btn primary" data-act="pick"><span class="touch-only">בחירה מהגלריה</span><span class="desk-only">בחירת קובץ</span></button>
+            <button class="btn touch-only" data-act="camera">צילום</button>
+          </div>
+          <p class="muted small desk-only">או גררו תמונה לכאן, או הדביקו עם <kbd>Ctrl+V</kbd></p>
+          <p class="muted small"><span class="ltr">JPG · PNG · WebP</span> · הכול נשאר במכשיר</p>
+        </div>
+      </div>
+      <div id="dropHint" hidden>שחררו כאן את התמונה</div>
+      <div id="origBadge" hidden>מקור</div>
+      <div id="busy" hidden><div class="spin" role="progressbar" aria-label="מעבד"></div></div>
+    </section>
+  </div>
+</div>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<!-- No HEIC in accept: iOS then converts gallery photos to JPG automatically -->
+<input type="file" id="fileInput" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp" hidden>
+<input type="file" id="camInput" accept="image/*" capture="environment" hidden>
+<input type="file" id="sigInput" accept="image/png,.png,image/webp,.webp" hidden>
+<input type="file" id="sigRestoreInput" accept="application/json,.json" hidden>
+
+<dialog id="confirmDlg" aria-labelledby="cdTitle">
+  <div class="cd-body">
+    <h2 id="cdTitle">לחזור למקור?</h2>
+    <p>כל העריכות יבוטלו: חיתוך, סיבוב, כוונון, וינייט, טקסט, הסתרות, חתימות ושכבות שהודבקו. ספריית החתימות לא תושפע.</p>
+  </div>
+  <div class="cd-actions">
+    <button class="btn danger-fill" id="cdOk">חזרה למקור</button>
+    <button class="btn" id="cdCancel">ביטול</button>
+  </div>
+</dialog>
+
+<dialog id="help" aria-labelledby="helpTitle">
+  <div class="help-head"><h2 id="helpTitle">עזרה: <span class="ltr">OBN-Shop</span></h2><button class="ibtn" id="helpClose" aria-label="סגירה"><i data-icon="close"></i></button></div>
+  <div class="help-body">
+    <p><b class="ltr">OBN-Shop</b> הוא עורך תמונות קטן לדפדפן: פותחים תמונה, חותכים, מכווננים, מוסיפים חתימה ומייצאים. בלי התקנה ובלי הרשמה.</p>
+
+    <h3>🔒 פרטיות</h3>
+    <p>כל העיבוד מתבצע בדפדפן שלכם. התמונות והחתימות לא נשלחות לשום שרת. נתוני <span class="ltr">EXIF</span>, כולל מיקום, לא נשמרים בקובץ המיוצא.</p>
+
+    <h3>איך עובדים</h3>
+    <ol>
+      <li><b>פתיחה:</b> בחירת קובץ, גרירה לחלון או הדבקה (<kbd>Ctrl+V</kbd>). כשכבר פתוחה תמונה, הדבקה מוסיפה את התמונה החדשה כשכבה מעליה (בלשונית חתימות), ואפשר להזיז, להגדיל, לסובב, לשנות שקיפות או לבטל. בטלפון אפשר לבחור מהגלריה או לצלם. כיוון התמונה מתוקן אוטומטית.</li>
+      <li><b>חיתוך:</b> מסמנים את החיתוך ישירות על התמונה בגרירה, או מזיזים את המסגרת ואת הידיות שלה. בוחרים יחס קבוע (למשל <span class="ltr">4:5</span>) או חיתוך חופשי, והסימון שומר על היחס שנבחר. ב"מותאם" אפשר להזין יחס משלכם או גודל מדויק בפיקסלים. בסיום מקישים <kbd>Enter</kbd> או "החלת חיתוך" כדי לראות את התוצאה. "עריכת החיתוך" מחזירה למצב עריכה בכל רגע.</li>
+      <li><b>סיבוב:</b> סיבוב ב-<span class="ltr">90°</span>, היפוך אופקי ואנכי, ומחוון יישור בטווח <span class="ltr">±45°</span>. השוליים הריקים נחתכים אוטומטית.</li>
+      <li><b>כוונון:</b> בהירות, ניגודיות, רוויה וחום צבע, עם איפוס לכל מחוון.</li>
+      <li><b>וינייט:</b> הכהיה (או הבהרה, בלבן) הדרגתית של שולי התמונה. קובעים עוצמה וריכוך (כמה רכה ההדרגה), וגוררים על התמונה כדי להזיז את המרכז. "איפוס למרכז" מחזיר אותו לאמצע.</li>
+      <li><b>הסתרה:</b> מסמנים בגרירה על התמונה אזור להסתרה (פנים, שלט, מסמך), ובוחרים טשטוש, פיקסלים או כיסוי מלא, במלבן או באליפסה. אפשר לסמן כמה אזורים, להזיז אותם, לשנות גודל בריבוע שבפינה ולמחוק ב-×. האזור נשאר צמוד לתמונה גם אם משנים את החיתוך או מסובבים.</li>
+      <li><b>טקסט:</b> "הוספת טקסט", מקלידים, ובוחרים גופן, צבע, קו מתאר, צל ורקע. גוררים את הטקסט על התמונה, משנים גודל בריבוע שבפינה ומסובבים בעיגול שמעל. הקשה כפולה על טקסט מעבירה לעריכת המילים. העיצוב האחרון נשמר לטקסט הבא.</li>
+        <li><b>חתימות:</b> מעלים פעם אחת קובץ <span class="ltr">PNG</span> שקוף, והוא נשמר בספרייה. לוחצים "הוספה" כדי להציב אותו על התמונה.</li>
+      <li><b>יצוא:</b> אפשר לבחור "יעד מהיר" (וואטסאפ, פייסבוק, לינקדאין, אינסטגרם, מייל, עד 1MB) שקובע את כל ההגדרות בלחיצה, או לבחור פורמט, איכות ורזולוציה ידנית, ואז "שיתוף" (בטלפון), "הורדה" או "העתקה ללוח" (<kbd>Ctrl+C</kbd>) כדי להדביק ישירות בוואטסאפ, במייל או ב-Teams. הגודל המשוער מתעדכן לפי ההגדרות.</li>
+    </ol>
+
+    <h3>עבודה עם חתימות</h3>
+    <ul>
+      <li><b>הזזה:</b> גוררים את החתימה. <b>גודל:</b> גוררים את הריבוע הלבן שבפינה. <b>סיבוב:</b> גוררים את העיגול שמעל החתימה.</li>
+      <li><b>בטלפון:</b> צובטים בשתי אצבעות כדי לשנות גודל ולסובב.</li>
+      <li>אפשר להוסיף כמה חתימות. הקישו על חתימה כדי לבחור אותה. כל חתימה נשארת ניתנת לעריכה עד היצוא.</li>
+      <li>המיקום, הגודל והשקיפות האחרונים נשמרים ומוחלים על החתימה הבאה שתוסיפו, גם בתמונה אחרת.</li>
+      <li><b>גיבוי:</b> "גיבוי לקובץ" יוצר קובץ <span class="ltr">JSON</span> אחד שמכיל את כל החתימות. כל חתימה נשמרת בתוכו כקובץ התמונה המקורי, בקידוד טקסט (<span class="ltr">Base64</span>), כך שהאיכות והשקיפות נשמרות במלואן. "שחזור מקובץ" טוען אותו בכל מכשיר.</li>
+    </ul>
+
+    <h3>עריכה בלי לפגוע במקור</h3>
+    <ul>
+      <li>הקובץ המקורי לא משתנה. כל פעולה נשמרת כשלב, ואפשר לבטל אותה או לבצע אותה מחדש.</li>
+      <li><b>לפני/אחרי:</b> החזיקו לחוץ את כפתור ההשוואה בסרגל העליון כדי לראות את המקור.</li>
+      <li><b>חזרה למקור:</b> אחרי אישור, מבטל את כל העריכות בבת אחת, כולל חתימות. גם את זה אפשר לבטל עם <kbd>Ctrl+Z</kbd>.</li>
+    </ul>
+
+    <h3>קיצורי מקשים</h3>
+    <table>
+      <tr><td><kbd>Enter</kbd></td><td>החלת החיתוך (בלשונית חיתוך)</td></tr>
+      <tr><td><kbd>Ctrl+Z</kbd> / <kbd>⌘Z</kbd></td><td>ביטול הפעולה האחרונה</td></tr>
+      <tr><td><kbd>Ctrl+Y</kbd> / <kbd>Ctrl+Shift+Z</kbd> / <kbd>⌘⇧Z</kbd></td><td>ביצוע מחדש</td></tr>
+      <tr><td><kbd>Ctrl+C</kbd> / <kbd>⌘C</kbd></td><td>העתקת התמונה הערוכה ללוח (לפי הרזולוציה שנבחרה ביצוא)</td></tr>
+      <tr><td><kbd>Delete</kbd></td><td>מחיקת האזור המוסתר שנבחר (בלשונית הסתרה)</td></tr>
+      <tr><td><kbd>Ctrl+V</kbd> / <kbd>⌘V</kbd></td><td>הדבקת תמונה: בלי תמונה פתוחה נפתחת תמונה חדשה; עם תמונה פתוחה נוספת שכבה מעליה</td></tr>
+      <tr><td><kbd>Esc</kbd></td><td>סגירת חלון</td></tr>
+    </table>
+    <p class="note">הקיצורים עובדים גם כשהמקלדת בעברית.</p>
+
+    <h3>טיפים ומגבלות</h3>
+    <ul>
+      <li><b>תמונות <span class="ltr">HEIC</span> מ-iPhone:</b> כשבוחרים מהגלריה, הטלפון ממיר אותן אוטומטית ל-<span class="ltr">JPG</span>. במחשב, דפדפן שאינו תומך ב-<span class="ltr">HEIC</span> יציג הודעה, ואז צריך להמיר את הקובץ ל-<span class="ltr">JPG</span>.</li>
+      <li><b>תמונות גדולות מאוד:</b> התצוגה עובדת על עותק מוקטן, והיצוא נעשה מהתמונה המלאה. ב-iPhone ו-iPad יש מגבלת גודל, ואם צריך הרזולוציה תוקטן אוטומטית ותוצג הודעה.</li>
+      <li><b>כפתור השיתוף</b> מופיע רק כשהאפליקציה פתוחה מכתובת מאובטחת (<span class="ltr">https</span>) בדפדפן שתומך בשיתוף קבצים. אחרת משתמשים ב"הורדה".</li>
+      <li><b>העתקה ללוח</b> עובדת בדפדפנים העדכניים כשהאפליקציה פתוחה מ-<span class="ltr">https</span>. הלוח תומך רק ב-<span class="ltr">PNG</span>, ולכן ההעתקה תמיד ב-<span class="ltr">PNG</span>. אם ההעתקה לא נתמכת, הכפתור לא יוצג.</li>
+      <li><b>"עד 1MB"</b> מחפש אוטומטית את האיכות הגבוהה ביותר שעדיין נכנסת ב-1MB. אם גם באיכות 40% הקובץ גדול מדי, הרזולוציה מוקטנת עד שהוא נכנס.</li>
+      <li><b>טשטוש מול פיקסלים:</b> לפרטיות מלאה (למשל מספר תעודה או לוחית רישוי) עדיף "כיסוי מלא", כי טשטוש חלש של טקסט קטן עלול להישאר קריא.</li>
+      <li><b>Safari ב-iPhone</b> עלול למחוק נתונים של אתרים שלא נפתחו זמן רב, כולל החתימות. זו עוד סיבה לשמור קובץ גיבוי.</li>
+      <li>יציאה מהעמוד אחרי עריכה שלא יוצאה תציג אזהרה (ב-Safari ב-iPhone האזהרה לא תמיד מופיעה).</li>
+    </ul>
+
+    <h3>שאלות והצעות</h3>
+    <p>אשמח לשמוע: <span id="contactName"></span>, <a id="contactMail" class="ltr" href="#"></a></p>
+    <p class="note ltr" id="verNote" style="text-align:left"></p>
+  </div>
+</dialog>
+
+<script>
+(() => {
+'use strict';
+
+/* =========================================================
+   CONFIG
+   ========================================================= */
+const CONFIG = {
+  contactName: 'אופיר בן נתן',
+  contactEmail: 'ofirb@jdc.org',
+  version: 'OBN-Shop 0.6'
+};
+
+/* =========================================================
+   Icons
+   ========================================================= */
+const ICONS = {
+  undo:'<path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/>',
+  redo:'<path d="m15 14 5-5-5-5"/><path d="M20 9H9a5 5 0 0 0 0 10h3"/>',
+  compare:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M12 2v20"/><path d="M12 4h7a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-7z" fill="currentColor" opacity=".25" stroke="none"/>',
+  restore:'<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/>',
+  help:'<circle cx="12" cy="12" r="9"/><path d="M9.6 9.2a2.5 2.5 0 1 1 3.4 2.3c-.6.3-1 .8-1 1.5v.6"/><path d="M12 17h.01"/>',
+  open:'<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/>',
+  camera:'<path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/>',
+  crop:'<path d="M6 2v14a2 2 0 0 0 2 2h14"/><path d="M18 22V8a2 2 0 0 0-2-2H2"/>',
+  adjust:'<path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/>',
+  sign:'<path d="M3 20c2.5 0 3.5-2 5.5-2s2.5 2 4.5 2 3-1 4-2"/><path d="m14.5 3.5 4 4L10 16H6v-4z"/>',
+  export:'<path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 17v2a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-2"/>',
+  upload:'<path d="M12 15V3"/><path d="m7 8 5-5 5 5"/><path d="M5 17v2a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-2"/>',
+  share:'<circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="m8.2 10.8 7.6-4.6M8.2 13.2l7.6 4.6"/>',
+  rotl:'<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>',
+  rotr:'<path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/>',
+  fliph:'<path d="M12 3v18" stroke-dasharray="2 2"/><path d="M9 7 3 17h6z"/><path d="m15 7 6 10h-6z"/>',
+  flipv:'<path d="M3 12h18" stroke-dasharray="2 2"/><path d="M7 9 17 3v6z"/><path d="m7 15 10 6v-6z"/>',
+  swap:'<rect x="3" y="8" width="9" height="13" rx="1"/><rect x="12" y="3" width="9" height="6" rx="1" opacity=".55"/><path d="M15 13h3a2 2 0 0 1 2 2v3"/><path d="m18 16 2 2 2-2"/>',
+  close:'<path d="M6 6l12 12M18 6 6 18"/>',
+  plus:'<path d="M12 5v14M5 12h14"/>',
+  check:'<path d="m5 12.5 4.5 4.5L19 7.5"/>',
+  trash:'<path d="M4 7h16"/><path d="M10 11v6M14 11v6"/><path d="M6 7l1 13h10l1-13"/><path d="M9 7V4h6v3"/>',
+  pencil:'<path d="m15 4 5 5L9 20H4v-5z"/>',
+  text:'<path d="M5 6V4h14v2"/><path d="M12 4v16"/><path d="M9 20h6"/>',
+  blur:'<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18" opacity=".55"/><circle cx="12" cy="12" r="3" fill="currentColor" stroke="none"/>',
+  copy:'<rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/>'
+};
+function iconSvg(name) { return `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${ICONS[name] || ''}</svg>`; }
+document.querySelectorAll('i[data-icon]').forEach(el => { el.outerHTML = iconSvg(el.dataset.icon); });
+
+/* =========================================================
+   Helpers & constants
+   ========================================================= */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const gcd = (a, b) => { a = Math.abs(Math.round(a)); b = Math.abs(Math.round(b)); while (b) [a, b] = [b, a % b]; return a || 1; };
+const clone = o => JSON.parse(JSON.stringify(o));
+const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+const nextFrame = () => new Promise(r => requestAnimationFrame(() => setTimeout(r, 0)));
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const isField = t => !!(t && t.matches && t.matches('input[type=text],input[type=number],textarea'));
+
+const isIOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const MAX_PIXELS = isIOS ? 16777216 : 50000000;   // iOS canvas area limit
+const MAX_SIDE = 16384;
+const WORK_PIXELS = 16000000;                      // cap for intermediate canvases
+const PREVIEW_MAX = 2048;                          // long side of the preview copy
+const AUTO_ORIENT = !!(window.CSS && CSS.supports && CSS.supports('image-orientation', 'from-image'));
+const SIG_MARGIN = 0.03;                           // quick-place margin, fraction of the short side
+
+const MSG = {
+  notImage: 'הקובץ שנבחר אינו תמונה. אפשר לפתוח קבצי JPG, PNG או WebP.',
+  unsupported: 'הפורמט הזה אינו נתמך. אפשר לפתוח קבצי JPG, PNG או WebP.',
+  heic: 'הדפדפן הזה לא יכול לפתוח קבצי HEIC. בטלפון, בחרו את התמונה מהגלריה (היא תומר אוטומטית ל-JPG). במחשב, המירו אותה ל-JPG ונסו שוב.',
+  corrupt: 'לא הצלחתי לפתוח את הקובץ. ייתכן שהוא פגום.',
+  memory: 'אין מספיק זיכרון לעיבוד בגודל הזה. נסו רזולוציה קטנה יותר.',
+  memoryOpen: 'התמונה גדולה מדי לזיכרון הזמין במכשיר.',
+  replace: 'יש עריכה שעדיין לא יוצאה. לפתוח תמונה חדשה במקומה?',
+  badRatio: 'הזינו שני מספרים חיוביים, למשל 5 ו-4.',
+  badPx: 'הזינו רוחב וגובה בפיקסלים.',
+  shareAgain: 'הקובץ מוכן. לחצו שוב על "שיתוף".',
+  shareFail: 'השיתוף לא הצליח, ולכן הקובץ הורד.',
+  saved: 'הקובץ נשמר.',
+  shared: 'הקובץ שותף.',
+  reset: 'חזרתם למקור. אפשר לבטל עם Ctrl+Z.',
+  cropApplied: 'החיתוך הוחל. אפשר לחזור ולערוך אותו בכל רגע.',
+  sigNotPng: 'אפשר להעלות חתימה רק כקובץ PNG (או WebP) עם רקע שקוף.',
+  sigNotTransparent: 'לקובץ הזה אין רקע שקוף, ולכן הרקע שלו יופיע על התמונה. לשמור אותו בכל זאת?',
+  sigNoDb: 'הדפדפן לא מאפשר שמירה קבועה. החתימות יישמרו רק עד סגירת העמוד.',
+  sigSaveFail: 'לא הצלחתי לשמור את החתימה בדפדפן.',
+  sigName: 'שם לחתימה:',
+  sigDelete: name => `למחוק את "${name}" מהספרייה? אי אפשר לבטל את המחיקה.`,
+  sigNeedImage: 'פתחו קודם תמונה, ואז הוסיפו עליה את החתימה.',
+  backupEmpty: 'אין חתימות לגיבוי.',
+  backupDone: n => `נשמר קובץ גיבוי עם ${n} חתימות.`,
+  restoreBad: 'הקובץ אינו קובץ גיבוי תקין של OBN-Shop.',
+  copied: 'התמונה הועתקה ללוח. אפשר להדביק אותה בוואטסאפ, במייל או ב-Teams.',
+  copyFail: 'הדפדפן לא איפשר להעתיק ללוח. השתמשו ב"הורדה" או ב"שיתוף".',
+  pastedLayer: 'התמונה הודבקה כשכבה מעל התמונה הקיימת. אפשר להזיז, לשנות גודל ושקיפות, או לבטל עם Ctrl+Z.',
+  textNeedImage: 'פתחו קודם תמונה כדי להוסיף עליה טקסט.',
+  restoreDone: (a, s) => `שוחזרו ${a} חתימות` + (s ? `, ${s} כבר היו בספרייה.` : '.')
+};
+
+const RATIOS = [
+  { id: 'free',   label: 'חופשי' },
+  { id: 'orig',   label: 'מקורי' },
+  { id: '1:1',    a: 1,   b: 1 },
+  { id: '4:3',    a: 4,   b: 3 },
+  { id: '3:4',    a: 3,   b: 4 },
+  { id: '16:9',   a: 16,  b: 9 },
+  { id: '9:16',   a: 9,   b: 16 },
+  { id: '3:2',    a: 3,   b: 2 },
+  { id: '2:3',    a: 2,   b: 3 },
+  { id: '4:5',    a: 4,   b: 5 },
+  { id: '1.91:1', a: 191, b: 100 },
+  { id: 'custom', label: 'מותאם' }
+];
+
+const ADJ = [
+  { k: 'b', label: 'בהירות' },
+  { k: 'c', label: 'ניגודיות' },
+  { k: 's', label: 'רוויה' },
+  { k: 'w', label: 'חום צבע', hint: '(שמאלה: קר, ימינה: חם)' }
+];
+
+/* =========================================================
+   Elements
+   ========================================================= */
+const stage = $('#stage'), view = $('#view'), vctx = view.getContext('2d');
+const cropLayer = $('#cropLayer'), cropBox = $('#cropBox'), maskHole = $('#maskHole'), sizeTag = $('#sizeTag');
+const sigLayer = $('#sigLayer'), sigSel = $('#sigSel');
+const vigLayer = $('#vigLayer'), vigDot = $('#vigDot');
+const sheet = $('#sheet');
+const fileInput = $('#fileInput'), camInput = $('#camInput');
+const angleInput = $('#angle');
+
+/* =========================================================
+   Model
+   ========================================================= */
+const img = { id: 0, src: null, url: null, W: 0, H: 0, preview: null, pk: 1, name: '', size: 0, fmt: '' };
+let state = null, past = [], future = [], dirty = false;
+let currentTab = 'open', showingOriginal = false, customOpen = false, customMode = 'ratio';
+let cropEditing = true;   // UI only: crop tab shows the full frame with the crop box, or the applied result
+let viewInfo = { sc: 1, left: 0, top: 0, w: 0, h: 0, region: { x: 0, y: 0, w: 1, h: 1 } };
+let selSig = null;
+const exp = { fmt: 'jpeg', q: 90, res: 'orig', custom: '', bg: '#ffffff', name: '', preset: null, target: 0 };
+
+const frameDims = s => (s.rot % 180 ? [img.H, img.W] : [img.W, img.H]);
+const defaultVig = () => ({ a: 0, f: 50, col: 'k', cx: 0.5, cy: 0.5 });
+const initialState = () => ({
+  rot: 0, flipH: false, flipV: false, angle: 0,
+  crop: { x: 0, y: 0, w: img.W, h: img.H },
+  aspect: { id: 'free', a: 0, b: 0 },
+  adj: { b: 0, c: 0, s: 0, w: 0 },
+  vig: defaultVig(),
+  blurs: [], // { id, x, y, w, h (frame units), m: 'blur'|'pixel'|'solid', sh: 'rect'|'ell', str, col }
+  sigs: []   // { id, sid, cx, cy (0..1 of crop), sz (width / short side of crop), ar (h/w), rot, op }
+});
+const isExact = (a, b) => Number.isInteger(a) && Number.isInteger(b) && Math.max(a, b) <= 64;
+
+/* ---------- History ---------- */
+function commit(prev) {
+  if (!prev || same(prev, state)) { onChange(); return; }
+  past.push(prev);
+  if (past.length > 150) past.shift();
+  future = [];
+  dirty = true;
+  onChange();
+}
+function apply(mut) { const prev = clone(state); mut(state); commit(prev); }
+function undo() { if (!past.length) return; future.push(clone(state)); state = past.pop(); dirty = true; onChange(); }
+function redo() { if (!future.length) return; past.push(clone(state)); state = future.pop(); dirty = true; onChange(); }
+
+function onChange() {
+  if (state && selSig && !state.sigs.some(l => l.id === selSig)) selSig = null;
+  updateHistoryUI();
+  updateCropUI();
+  updateAdjUI();
+  updateSigPanel();
+  updateTextPanel();
+  updateBlurPanel();
+  render();
+  if (currentTab === 'export') refreshExportUI();
+}
+
+/* Live slider: preview while dragging, one history step on release */
+function liveSlider(el, set, out) {
+  let snap = null;
+  el.addEventListener('input', () => {
+    if (!state) return;
+    if (!snap) snap = clone(state);
+    set(state, +el.value);
+    if (out) out();
+    scheduleRender();
+  });
+  el.addEventListener('change', () => { if (snap) { const s = snap; snap = null; commit(s); } });
+}
+
+/* =========================================================
+   Canvas helpers
+   ========================================================= */
+function mkCanvas(w, h) { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; }
+function memError() { const e = new Error('memory'); e.code = 'memory'; return e; }
+function ctx2d(c, opts) {
+  const x = c.getContext('2d', opts);
+  if (!x) throw memError();
+  x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high';
+  return x;
+}
+function freeCanvas(c) { if (c && c.tagName === 'CANVAS') { c.width = 0; c.height = 0; } }
+
+/* High-quality downscale by successive halving */
+function resample(src, sw, sh, tw, th) {
+  let w = tw, h = th;
+  while (w * 2 <= sw && h * 2 <= sh && w * h * 4 <= WORK_PIXELS) { w *= 2; h *= 2; }
+  let cur = src;
+  for (;;) {
+    const c = mkCanvas(w, h);
+    ctx2d(c).drawImage(cur, 0, 0, w, h);
+    if (cur !== src) freeCanvas(cur);
+    cur = c;
+    if (w === tw && h === th) return c;
+    w = Math.max(tw, Math.round(w / 2)); h = Math.max(th, Math.round(h / 2));
+  }
+}
+
+/* Draws the source into "frame space" (full-res units) with rotation, flip and straighten */
+function drawTransformed(ctx, source, s) {
+  const [FW, FH] = frameDims(s);
+  const th = s.angle * Math.PI / 180;
+  const c = Math.abs(Math.cos(th)), sn = Math.abs(Math.sin(th));
+  let fill = c + sn * Math.max(FW / FH, FH / FW);   // zoom so the rotated image covers the frame
+  if (s.angle) fill *= 1.002;
+  ctx.save();
+  ctx.translate(FW / 2, FH / 2);
+  ctx.rotate(th);
+  ctx.scale(fill * (s.flipH ? -1 : 1), fill * (s.flipV ? -1 : 1));
+  ctx.rotate(s.rot * Math.PI / 180);
+  ctx.drawImage(source, -img.W / 2, -img.H / 2, img.W, img.H);
+  ctx.restore();
+}
+
+/* ---------- Adjustments (pixel-based, works on every browser incl. Safari) ---------- */
+const hasAdj = a => !!(a && (a.b || a.c || a.s || a.w));
+function buildLuts(a) {
+  const R = new Uint8ClampedArray(256), G = new Uint8ClampedArray(256), B = new Uint8ClampedArray(256);
+  const gamma = Math.pow(2, -a.b / 100);                 // brightness: gamma curve, keeps black and white
+  const C = a.c * 2.55 * 0.8;
+  const cf = (259 * (C + 255)) / (255 * (259 - C));      // contrast around mid-grey
+  const wr = a.w * 0.32, wg = a.w * 0.06, wb = -a.w * 0.32;  // warmth
+  for (let i = 0; i < 256; i++) {
+    let v = 255 * Math.pow(i / 255, gamma);
+    v = cf * (v - 128) + 128;
+    R[i] = v + wr; G[i] = v + wg; B[i] = v + wb;
+  }
+  return { R, G, B, sat: 1 + a.s / 100 };
+}
+function adjustPixels(d, L) {
+  const { R, G, B, sat } = L, doSat = sat !== 1;
+  for (let i = 0; i < d.length; i += 4) {
+    if (!d[i + 3]) continue;
+    let r = R[d[i]], g = G[d[i + 1]], b = B[d[i + 2]];
+    if (doSat) {
+      const l = 0.299 * r + 0.587 * g + 0.114 * b;
+      r = l + (r - l) * sat; g = l + (g - l) * sat; b = l + (b - l) * sat;
+    }
+    d[i] = r; d[i + 1] = g; d[i + 2] = b;
+  }
+}
+function adjustCanvas(cv, a) {
+  if (!hasAdj(a)) return;
+  const x = cv.getContext('2d');
+  const L = buildLuts(a), w = cv.width, h = cv.height;
+  const rows = Math.max(1, Math.floor(1000000 / w));      // process in strips to limit memory
+  for (let y = 0; y < h; y += rows) {
+    const hh = Math.min(rows, h - y);
+    const id = x.getImageData(0, y, w, hh);
+    adjustPixels(id.data, L);
+    x.putImageData(id, 0, y);
+  }
+}
+
+/* ---------- Vignette (relative to the crop; ctx must be in frame coordinates) ---------- */
+function drawVignette(ctx, s) {
+  const v = s.vig; if (!v || !v.a) return;
+  const c = s.crop;
+  const rgb = v.col === 'w' ? '255,255,255' : '0,0,0';
+  const outer = 1.45;                                     // just past the corners (√2)
+  const inner = Math.max(0, outer - (0.2 + 1.25 * v.f / 100));
+  const A = v.a / 100;
+  ctx.save();
+  ctx.globalCompositeOperation = 'source-atop';           // keep transparent areas transparent
+  ctx.translate(c.x + v.cx * c.w, c.y + v.cy * c.h);
+  ctx.scale(c.w / 2, c.h / 2);
+  const g = ctx.createRadialGradient(0, 0, inner, 0, 0, outer);
+  g.addColorStop(0, `rgba(${rgb},0)`);
+  g.addColorStop(0.5, `rgba(${rgb},${(A * 0.3).toFixed(3)})`);
+  g.addColorStop(1, `rgba(${rgb},${A.toFixed(3)})`);
+  ctx.fillStyle = g;
+  ctx.fillRect(-6, -6, 12, 12);
+  ctx.restore();
+}
+
+
+/* ---------- Blur / pixelate / solid regions (frame coordinates; k = canvas px per frame unit) ---------- */
+function applyBlurs(cv, s, k, ox, oy) {
+  const list = s.blurs || []; if (!list.length) return;
+  const ctx = cv.getContext('2d');
+  for (const b of list) {
+    const x0 = (b.x - ox) * k, y0 = (b.y - oy) * k, w = b.w * k, h = b.h * k;
+    if (w < 1 || h < 1 || x0 + w <= 0 || y0 + h <= 0 || x0 >= cv.width || y0 >= cv.height) continue;
+    ctx.save();
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.beginPath();
+    if (b.sh === 'ell') ctx.ellipse(x0 + w / 2, y0 + h / 2, w / 2, h / 2, 0, 0, Math.PI * 2);
+    else ctx.rect(x0, y0, w, h);
+    ctx.clip();
+    if (b.m === 'solid') {
+      ctx.fillStyle = b.col || '#000000';
+      ctx.fillRect(x0, y0, w, h);
+    } else {
+      // work on the region plus a margin, clamped to the canvas
+      const m = b.m === 'blur' ? Math.min(w, h) * 0.25 : 0;
+      const sx = Math.max(0, Math.floor(x0 - m)), sy = Math.max(0, Math.floor(y0 - m));
+      const ex = Math.min(cv.width, Math.ceil(x0 + w + m)), ey = Math.min(cv.height, Math.ceil(y0 + h + m));
+      const rw = ex - sx, rh = ey - sy;
+      if (rw > 0 && rh > 0) {
+        const t = b.str / 100;
+        // block size is relative to the region, so view and export look the same at any resolution
+        const block = Math.max(2, Math.min(w, h) * (b.m === 'pixel' ? 0.03 + 0.17 * t : 0.02 + 0.10 * t));
+        const sw = Math.max(1, Math.round(rw / block)), shh = Math.max(1, Math.round(rh / block));
+        const tmp = mkCanvas(sw, shh), tx = tmp.getContext('2d');
+        tx.imageSmoothingEnabled = true; tx.imageSmoothingQuality = 'high';
+        tx.drawImage(cv, sx, sy, rw, rh, 0, 0, sw, shh);
+        if (b.m === 'pixel') {
+          ctx.imageSmoothingEnabled = false;
+          ctx.drawImage(tmp, 0, 0, sw, shh, sx, sy, rw, rh);
+        } else {
+          // two-step upscale gives a smooth blur without ctx.filter (not reliable on Safari)
+          const mw = Math.max(1, Math.min(rw, sw * 4)), mh = Math.max(1, Math.min(rh, shh * 4));
+          const mid = mkCanvas(mw, mh), mx = mid.getContext('2d');
+          mx.imageSmoothingEnabled = true; mx.imageSmoothingQuality = 'high';
+          mx.drawImage(tmp, 0, 0, mw, mh);
+          ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+          ctx.drawImage(mid, 0, 0, mw, mh, sx, sy, rw, rh);
+          freeCanvas(mid);
+        }
+        freeCanvas(tmp);
+      }
+    }
+    ctx.restore();
+  }
+}
+
+/* ---------- Signature layers ---------- */
+/* Layers: signatures (t undefined), pasted images (t:'img') and text (t:'text') share one list: state.sigs */
+const FONTS = {
+  sans:   { label: 'רגיל',    css: '"Segoe UI", Arial, "Noto Sans Hebrew", "Helvetica Neue", sans-serif' },
+  serif:  { label: 'סריף',    css: 'David, "Frank Ruehl CLM", "Times New Roman", Georgia, serif' },
+  bold:   { label: 'כותרת',   css: 'Impact, "Arial Black", "Segoe UI Black", sans-serif' },
+  mono:   { label: 'מכונה', css: '"Courier New", Courier, monospace' },
+  hand:   { label: 'כתב יד',  css: '"Segoe Print", "Comic Sans MS", "Bradley Hand", "Chalkboard SE", cursive' }
+};
+const SWATCHES = ['#ffffff', '#000000', '#e11d48', '#f59e0b', '#facc15', '#16a34a', '#2563eb', '#7c3aed'];
+const HEB = /[\u0590-\u05FF\u0600-\u06FF]/;
+const mctx = document.createElement('canvas').getContext('2d');
+const isText = L => L && L.t === 'text';
+function textFont(L, px) { return `${L.i ? 'italic ' : ''}${L.b ? '700' : '400'} ${px}px ${(FONTS[L.f] || FONTS.sans).css}`; }
+function textMetrics(L, m) {
+  const px = Math.max(0.5, L.sz * m), lines = String(L.text || '').split('\n');
+  mctx.font = textFont(L, px);
+  const widths = lines.map(t => mctx.measureText(t).width);
+  const lh = px * 1.25, pad = L.bg && L.bg.on ? px * 0.35 : px * 0.08;
+  const tw = Math.max(px * 0.6, ...widths);
+  return { px, lines, lh, pad, w: tw + pad * 2, h: lines.length * lh + pad * 2 };
+}
+function layerSize(L, crop) {
+  const m = Math.min(crop.w, crop.h);
+  if (isText(L)) { const t = textMetrics(L, m); return { w: t.w, h: t.h }; }
+  const w = L.sz * m; return { w, h: w * L.ar };
+}
+function layerBox(L, crop) {
+  const d = layerSize(L, crop);
+  return { x: crop.x + L.cx * crop.w, y: crop.y + L.cy * crop.h, w: d.w, h: d.h };
+}
+function hexA(hex, a) {
+  const n = parseInt((hex || '#000000').slice(1), 16);
+  return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${a})`;
+}
+/* k = device pixels per frame unit (shadow values are not affected by the canvas transform) */
+function drawText(ctx, L, crop, k) {
+  if (!String(L.text || '').trim()) return;
+  const m = Math.min(crop.w, crop.h), t = textMetrics(L, m);
+  const cx = crop.x + L.cx * crop.w, cy = crop.y + L.cy * crop.h;
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.rotate(L.rot * Math.PI / 180);
+  ctx.globalAlpha = L.op / 100;
+  if (L.bg && L.bg.on) {
+    const r = Math.min(t.px * 0.25, t.h / 2), x = -t.w / 2, y = -t.h / 2;
+    ctx.fillStyle = hexA(L.bg.c, L.bg.a / 100);
+    ctx.beginPath();
+    ctx.moveTo(x + r, y); ctx.arcTo(x + t.w, y, x + t.w, y + t.h, r); ctx.arcTo(x + t.w, y + t.h, x, y + t.h, r);
+    ctx.arcTo(x, y + t.h, x, y, r); ctx.arcTo(x, y, x + t.w, y, r); ctx.closePath(); ctx.fill();
+  }
+  ctx.font = textFont(L, t.px);
+  ctx.textBaseline = 'middle';
+  try { ctx.direction = HEB.test(L.text) ? 'rtl' : 'ltr'; } catch (e) { /* older browsers */ }
+  let x = 0;
+  if (L.al === 'right') { ctx.textAlign = 'right'; x = t.w / 2 - t.pad; }
+  else if (L.al === 'left') { ctx.textAlign = 'left'; x = -t.w / 2 + t.pad; }
+  else ctx.textAlign = 'center';
+  const ys = t.lines.map((_, i) => -t.h / 2 + t.pad + t.lh * (i + 0.5));
+  const setShadow = on => {
+    if (on && L.sh && L.sh.on) {
+      const d = L.sh.d / 100 * t.px * 0.35 * k;
+      ctx.shadowColor = hexA(L.sh.c, (L.sh.a == null ? 80 : L.sh.a) / 100);
+      ctx.shadowBlur = L.sh.b / 100 * t.px * 0.6 * k;
+      ctx.shadowOffsetX = d * 0.7071; ctx.shadowOffsetY = d * 0.7071;
+    } else { ctx.shadowColor = 'rgba(0,0,0,0)'; ctx.shadowBlur = 0; ctx.shadowOffsetX = 0; ctx.shadowOffsetY = 0; }
+  };
+  const stroke = L.st && L.st.on && L.st.w > 0;
+  if (stroke) {
+    setShadow(true);
+    ctx.lineJoin = 'round'; ctx.miterLimit = 2;
+    ctx.lineWidth = L.st.w / 100 * t.px * 0.5;
+    ctx.strokeStyle = L.st.c;
+    t.lines.forEach((ln, i) => ctx.strokeText(ln, x, ys[i]));
+  }
+  setShadow(!stroke);
+  ctx.fillStyle = L.col;
+  t.lines.forEach((ln, i) => ctx.fillText(ln, x, ys[i]));
+  ctx.restore();
+}
+
+const sigImgs = new Map();   // sid -> image/canvas (kept even after deletion from library, for undo)
+function drawSigs(ctx, s, k) {
+  for (const L of s.sigs) {
+    if (isText(L)) { drawText(ctx, L, s.crop, k || 1); continue; }
+    const im = sigImgs.get(L.sid); if (!im) continue;
+    const b = layerBox(L, s.crop);
+    ctx.save();
+    ctx.globalAlpha = L.op / 100;
+    ctx.translate(b.x, b.y);
+    ctx.rotate(L.rot * Math.PI / 180);
+    ctx.drawImage(im, -b.w / 2, -b.h / 2, b.w, b.h);
+    ctx.restore();
+  }
+}
+
+/* =========================================================
+   Loading
+   ========================================================= */
+function decodeBlob(blob) {
+  return new Promise((res, rej) => {
+    const url = URL.createObjectURL(blob);
+    const el = new Image();
+    el.onload = async () => { try { if (el.decode) await el.decode(); } catch (e) { /* already loaded */ } res({ el, url }); };
+    el.onerror = () => { URL.revokeObjectURL(url); rej(new Error('decode')); };
+    el.src = url;
+  });
+}
+
+/* Fallback only: browsers without automatic EXIF orientation */
+async function readExifOrientation(file) {
+  try {
+    const v = new DataView(await file.slice(0, 256 * 1024).arrayBuffer());
+    if (v.getUint16(0) !== 0xFFD8) return 1;
+    let off = 2;
+    while (off + 4 < v.byteLength) {
+      const marker = v.getUint16(off), len = v.getUint16(off + 2);
+      if (marker === 0xFFE1 && v.getUint32(off + 4) === 0x45786966) {
+        const t = off + 10, le = v.getUint16(t) === 0x4949;
+        const ifd = t + v.getUint32(t + 4, le), n = v.getUint16(ifd, le);
+        for (let i = 0; i < n; i++) {
+          const e = ifd + 2 + i * 12;
+          if (e + 10 > v.byteLength) break;
+          if (v.getUint16(e, le) === 0x0112) return v.getUint16(e + 8, le);
+        }
+        return 1;
+      }
+      if ((marker & 0xFF00) !== 0xFF00) break;
+      off += 2 + len;
+    }
+  } catch (e) { /* ignore */ }
+  return 1;
+}
+function orientCanvas(el, o) {
+  const w = el.naturalWidth, h = el.naturalHeight, swap = o >= 5;
+  const c = mkCanvas(swap ? h : w, swap ? w : h), x = ctx2d(c);
+  const T = { 2: [-1,0,0,1,w,0], 3: [-1,0,0,-1,w,h], 4: [1,0,0,-1,0,h], 5: [0,1,1,0,0,0], 6: [0,1,-1,0,h,0], 7: [0,-1,-1,0,h,w], 8: [0,-1,1,0,0,w] }[o];
+  if (T) x.transform(...T);
+  x.drawImage(el, 0, 0);
+  return c;
+}
+
+const fmtName = (type, ext) => (/png/.test(type) || ext === 'png') ? 'PNG' : (/webp/.test(type) || ext === 'webp') ? 'WebP' : 'JPG';
+function fmtBytes(n) {
+  if (n < 1024) return n + ' B';
+  if (n < 1048576) return Math.round(n / 1024) + ' KB';
+  return (n / 1048576).toFixed(n < 10485760 ? 2 : 1) + ' MB';
+}
+function defaultName() {
+  const d = new Date(), p = n => String(n).padStart(2, '0');
+  return `OBN-Shop_${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}_${p(d.getHours())}${p(d.getMinutes())}`;
+}
+
+async function loadFile(file) {
+  if (!file) return;
+  if (img.src && dirty && !confirm(MSG.replace)) return;
+  const name = file.name || 'image';
+  const type = (file.type || '').toLowerCase();
+  const ext = (name.includes('.') ? name.split('.').pop() : '').toLowerCase();
+  const isHeic = /hei[cf]/.test(type) || ext === 'heic' || ext === 'heif';
+  const known = /^image\/(jpeg|jpg|png|webp)$/.test(type) || ['jpg', 'jpeg', 'png', 'webp'].includes(ext);
+  if (!known && !isHeic) { toast(type.startsWith('image/') ? MSG.unsupported : MSG.notImage, 'err'); return; }
+
+  setBusy(true);
+  let decoded;
+  try { decoded = await decodeBlob(file); }
+  catch (e) { setBusy(false); toast(isHeic ? MSG.heic : MSG.corrupt, 'err', 7000); return; }
+
+  try {
+    const el = decoded.el;
+    let src = el, W = el.naturalWidth, H = el.naturalHeight;
+    if (!W || !H) throw new Error('empty');
+    if (!AUTO_ORIENT && (/jpe?g/.test(type) || ext === 'jpg' || ext === 'jpeg')) {
+      const o = await readExifOrientation(file);
+      if (o > 1) { src = orientCanvas(el, o); W = src.width; H = src.height; }
+    }
+    const k = Math.min(1, PREVIEW_MAX / Math.max(W, H));
+    const preview = k < 1 ? resample(src, W, H, Math.max(1, Math.round(W * k)), Math.max(1, Math.round(H * k))) : src;
+
+    if (img.url) URL.revokeObjectURL(img.url);
+    if (img.preview && img.preview !== img.src) freeCanvas(img.preview);
+    freeCanvas(img.src);
+    Object.assign(img, {
+      id: img.id + 1, src, url: decoded.url, W, H, preview,
+      pk: preview === src ? 1 : preview.width / W,
+      name, size: file.size, fmt: isHeic ? 'HEIC' : fmtName(type, ext)
+    });
+    state = initialState(); past = []; future = []; dirty = false; customOpen = false; selSig = null; cropEditing = true;
+    exp.name = defaultName(); encCache = null; baseKey = '';
+    updateFileInfo();
+    $$('.tab').forEach(t => { t.disabled = false; });
+    $('#empty').hidden = true; view.hidden = false;
+    onChange();
+  } catch (e) {
+    URL.revokeObjectURL(decoded.url);
+    toast(e.code === 'memory' ? MSG.memoryOpen : MSG.corrupt, 'err', 6000);
+  } finally { setBusy(false); }
+}
+
+function updateFileInfo() {
+  $('#fileInfo').hidden = !img.src;
+  if (!img.src) return;
+  $('#fiName').textContent = img.name;
+  $('#fiFmt').textContent = img.fmt;
+  $('#fiDims').textContent = `${img.W} × ${img.H} px · ${(img.W * img.H / 1e6).toFixed(1)} MP`;
+  $('#fiSize').textContent = fmtBytes(img.size);
+}
+
+/* =========================================================
+   View rendering
+   ========================================================= */
+const baseCv = document.createElement('canvas');
+let baseCtx = null, baseKey = '', rafId = 0;
+function scheduleRender() { if (!rafId) rafId = requestAnimationFrame(() => { rafId = 0; render(); }); }
+const inCropEdit = () => currentTab === 'crop' && cropEditing && !showingOriginal;
+
+function render() {
+  if (!img.src || !state) { view.hidden = true; cropLayer.hidden = true; sigLayer.hidden = true; vigLayer.hidden = true; $('#blurLayer').hidden = true; $('#cropHint').hidden = true; return; }
+  const sr = stage.getBoundingClientRect();
+  if (sr.width < 10 || sr.height < 10) return;
+  const s = showingOriginal ? initialState() : state;
+  const [FW, FH] = frameDims(s);
+  const cropMode = inCropEdit();
+  const region = (showingOriginal || cropMode) ? { x: 0, y: 0, w: FW, h: FH } : s.crop;
+  const pad = cropMode ? 26 : 12;
+  const sc = Math.min((sr.width - 2 * pad) / region.w, (sr.height - 2 * pad) / region.h);
+  const cw = Math.max(1, region.w * sc), ch = Math.max(1, region.h * sc);
+  const left = (sr.width - cw) / 2, top = (sr.height - ch) / 2;
+  const dpr = Math.min(window.devicePixelRatio || 1, 3);
+  const bw = Math.max(1, Math.round(cw * dpr)), bh = Math.max(1, Math.round(ch * dpr));
+  if (view.width !== bw || view.height !== bh) { view.width = bw; view.height = bh; }
+  Object.assign(view.style, { width: cw + 'px', height: ch + 'px', left: left + 'px', top: top + 'px' });
+  const kx = bw / region.w, ky = bh / region.h;
+
+  // Base layer (image + adjustments + vignette) is cached, so dragging a signature does not reprocess pixels
+  const key = JSON.stringify([img.id, s.rot, s.flipH, s.flipV, s.angle, s.adj, s.vig, s.vig.a ? s.crop : 0, s.blurs, region, bw, bh]);
+  if (key !== baseKey) {
+    if (baseCv.width !== bw || baseCv.height !== bh) { baseCv.width = bw; baseCv.height = bh; baseCtx = null; }
+    if (!baseCtx) baseCtx = ctx2d(baseCv, { willReadFrequently: true });
+    baseCtx.setTransform(1, 0, 0, 1, 0, 0);
+    baseCtx.clearRect(0, 0, bw, bh);
+    baseCtx.setTransform(kx, 0, 0, ky, -region.x * kx, -region.y * ky);
+    const src = (kx > img.pk * 1.05 && img.preview !== img.src) ? img.src : img.preview;
+    drawTransformed(baseCtx, src, s);
+    baseCtx.setTransform(1, 0, 0, 1, 0, 0);
+    adjustCanvas(baseCv, s.adj);
+    applyBlurs(baseCv, s, kx, region.x, region.y);
+    baseCtx.setTransform(kx, 0, 0, ky, -region.x * kx, -region.y * ky);
+    drawVignette(baseCtx, s);
+    baseKey = key;
+  }
+  vctx.setTransform(1, 0, 0, 1, 0, 0);
+  vctx.clearRect(0, 0, bw, bh);
+  vctx.drawImage(baseCv, 0, 0);
+  if (s.sigs.length) {
+    vctx.imageSmoothingEnabled = true; vctx.imageSmoothingQuality = 'high';
+    vctx.setTransform(kx, 0, 0, ky, -region.x * kx, -region.y * ky);
+    drawSigs(vctx, s, kx);
+  }
+  viewInfo = { sc, left, top, w: cw, h: ch, region };
+  updateCropOverlay();
+  updateSigOverlay();
+  updateVigOverlay();
+  updateBlurOverlay();
+}
+
+function updateCropOverlay() {
+  const show = !!img.src && inCropEdit();
+  cropLayer.hidden = !show;
+  const hint = $('#cropHint');
+  hint.hidden = !(img.src && currentTab === 'crop' && !showingOriginal && !gesture);
+  if (!hint.hidden) {
+    hint.textContent = cropEditing
+      ? (matchMedia('(pointer:coarse)').matches ? 'גררו על התמונה כדי לסמן חיתוך' : 'גררו על התמונה כדי לסמן חיתוך · Enter להחלה')
+      : 'הקישו על התמונה כדי לערוך את החיתוך';
+  }
+  if (!show) return;
+  const { sc, left, top, w, h } = viewInfo, c = state.crop;
+  Object.assign(cropLayer.style, { left: left + 'px', top: top + 'px', width: w + 'px', height: h + 'px' });
+  const box = { left: c.x * sc + 'px', top: c.y * sc + 'px', width: c.w * sc + 'px', height: c.h * sc + 'px' };
+  Object.assign(cropBox.style, box);
+  Object.assign(maskHole.style, box);
+  sizeTag.textContent = `${Math.round(c.w)} × ${Math.round(c.h)} px`;
+  sizeTag.hidden = c.w * sc < 90 || c.h * sc < 40;
+  cropBox.classList.toggle('locked', state.aspect.id !== 'free');
+}
+
+/* =========================================================
+   Crop geometry
+   ========================================================= */
+function fitRatioRect(s, a, b) {
+  const [FW, FH] = frameDims(s), c = s.crop;
+  const cx = c.x + c.w / 2, cy = c.y + c.h / 2;
+  let w, h;
+  if (isExact(a, b)) { const k = Math.max(1, Math.floor(Math.min(FW / a, FH / b))); w = a * k; h = b * k; }
+  else if (FW * b > FH * a) { h = FH; w = Math.round(FH * a / b); }
+  else { w = FW; h = Math.round(FW * b / a); }
+  w = Math.min(w, FW); h = Math.min(h, FH);
+  return { x: clamp(Math.round(cx - w / 2), 0, FW - w), y: clamp(Math.round(cy - h / 2), 0, FH - h), w, h };
+}
+
+/* Integer pixels; exact ratio when the ratio is a small integer pair */
+function normalizeCrop(s) {
+  const [FW, FH] = frameDims(s), c = s.crop, { id, a, b } = s.aspect;
+  let w = Math.round(c.w), h = Math.round(c.h), x, y;
+  if (id !== 'free' && a && b) {
+    const cx = c.x + c.w / 2, cy = c.y + c.h / 2;
+    if (isExact(a, b)) {
+      const k = clamp(Math.round(c.w / a), 1, Math.max(1, Math.floor(Math.min(FW / a, FH / b))));
+      w = a * k; h = b * k;
+    } else {
+      h = Math.round(w * b / a);
+      if (h > FH) { h = FH; w = Math.round(h * a / b); }
+      if (w > FW) { w = FW; h = Math.round(w * b / a); }
+    }
+    x = Math.round(cx - w / 2); y = Math.round(cy - h / 2);
+  } else { x = Math.round(c.x); y = Math.round(c.y); }
+  w = clamp(w, 1, FW); h = clamp(h, 1, FH);
+  s.crop = { x: clamp(x, 0, FW - w), y: clamp(y, 0, FH - h), w, h };
+}
+
+function matchRatioId(a, b) { const p = RATIOS.find(r => r.a === a && r.b === b); return p ? p.id : 'custom'; }
+function ratioLabel(a, b) {
+  const p = RATIOS.find(r => r.a === a && r.b === b);
+  if (p) return p.id;
+  return Math.max(a, b) > 100 ? `${(a / b).toFixed(2)}:1` : `${a}:${b}`;
+}
+
+/* ---------- Crop gestures: move, resize, or draw a new crop directly on the image ---------- */
+let gesture = null;
+function cropPoint(e) {
+  const r = cropLayer.getBoundingClientRect(), [FW, FH] = frameDims(state);
+  return { x: clamp((e.clientX - r.left) / viewInfo.sc, 0, FW), y: clamp((e.clientY - r.top) / viewInfo.sc, 0, FH) };
+}
+cropLayer.addEventListener('pointerdown', e => {
+  if (gesture || !state || e.button > 0) return;
+  const handle = e.target.closest('[data-h]');
+  const inBox = !!e.target.closest('#cropBox');
+  e.preventDefault();
+  try { cropLayer.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
+  const [FW, FH] = frameDims(state), c = state.crop;
+  const full = c.w >= FW - 1 && c.h >= FH - 1;   // box covers the whole image: dragging inside draws a new crop
+  const mode = handle ? handle.dataset.h : (inBox && !full) ? 'move' : 'draw';
+  if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+  gesture = { id: e.pointerId, h: mode, sx: e.clientX, sy: e.clientY, c0: { ...state.crop }, snap: clone(state), anchor: cropPoint(e), moved: false };
+});
+cropLayer.addEventListener('pointermove', e => {
+  if (!gesture || e.pointerId !== gesture.id) return;
+  if (!gesture.moved && Math.hypot(e.clientX - gesture.sx, e.clientY - gesture.sy) < 4) return;
+  if (!gesture.moved) { gesture.moved = true; $('#cropHint').hidden = true; if (gesture.h === 'draw') cropBox.classList.add('drawing'); }
+  const sc = viewInfo.sc;
+  state.crop = gesture.h === 'draw'
+    ? computeDraw(gesture.anchor, cropPoint(e))
+    : computeCrop(gesture, (e.clientX - gesture.sx) / sc, (e.clientY - gesture.sy) / sc);
+  updateCropOverlay();
+});
+function endGesture(e) {
+  if (!gesture || e.pointerId !== gesture.id) return;
+  const g = gesture; gesture = null;
+  cropBox.classList.remove('drawing');
+  if (!g.moved) { state = g.snap; updateCropOverlay(); return; }
+  if (g.h === 'draw' && (state.crop.w * viewInfo.sc < 12 || state.crop.h * viewInfo.sc < 12)) { state = g.snap; updateCropOverlay(); return; }
+  normalizeCrop(state);
+  commit(g.snap);
+}
+cropLayer.addEventListener('pointerup', endGesture);
+cropLayer.addEventListener('pointercancel', endGesture);
+
+/* New rectangle from an anchor point to the pointer, respecting the selected ratio */
+function computeDraw(A, P) {
+  const [FW, FH] = frameDims(state), { id, a, b } = state.aspect;
+  const dirX = P.x >= A.x ? 1 : -1, dirY = P.y >= A.y ? 1 : -1;
+  let w = Math.abs(P.x - A.x), h = Math.abs(P.y - A.y);
+  if (id !== 'free' && a && b) {
+    const r = a / b;
+    w = Math.max(w, h * r);
+    const maxW = Math.min(dirX > 0 ? FW - A.x : A.x, (dirY > 0 ? FH - A.y : A.y) * r);
+    w = Math.min(w, maxW); h = w / r;
+  }
+  return { x: dirX > 0 ? A.x : A.x - w, y: dirY > 0 ? A.y : A.y - h, w: Math.max(w, 0.01), h: Math.max(h, 0.01) };
+}
+
+function computeCrop(g, dx, dy) {
+  const [FW, FH] = frameDims(state), c = g.c0;
+  const minS = Math.max(8, 40 / viewInfo.sc);
+  if (g.h === 'move') return { x: clamp(c.x + dx, 0, FW - c.w), y: clamp(c.y + dy, 0, FH - c.h), w: c.w, h: c.h };
+  const { id, a, b } = state.aspect, hd = g.h;
+  let L = c.x, T = c.y, R = c.x + c.w, B = c.y + c.h;
+  if (id === 'free' || !a || !b) {
+    if (hd.includes('w')) L = clamp(L + dx, 0, R - minS);
+    if (hd.includes('e')) R = clamp(R + dx, L + minS, FW);
+    if (hd.includes('n')) T = clamp(T + dy, 0, B - minS);
+    if (hd.includes('s')) B = clamp(B + dy, T + minS, FH);
+    return { x: L, y: T, w: R - L, h: B - T };
+  }
+  const r = a / b;
+  const dirX = hd.includes('e') ? 1 : -1, dirY = hd.includes('s') ? 1 : -1;
+  const ax = dirX > 0 ? L : R, ay = dirY > 0 ? T : B;
+  const px = (dirX > 0 ? R : L) + dx, py = (dirY > 0 ? B : T) + dy;
+  let w = Math.max((px - ax) * dirX, (py - ay) * dirY * r);
+  const maxW = Math.min(dirX > 0 ? FW - ax : ax, (dirY > 0 ? FH - ay : ay) * r);
+  w = clamp(w, Math.min(maxW, Math.max(minS, minS * r)), maxW);
+  const h = w / r;
+  return { x: dirX > 0 ? ax : ax - w, y: dirY > 0 ? ay : ay - h, w, h };
+}
+
+/* ---------- Apply / edit crop ---------- */
+function applyCrop() {
+  if (!img.src || currentTab !== 'crop' || !cropEditing) return;
+  cropEditing = false;
+  updateCropUI(); render();
+  toast(MSG.cropApplied);
+}
+function editCrop() {
+  if (cropEditing) return;
+  cropEditing = true;
+  updateCropUI(); render();
+}
+$('#btnCropApply').addEventListener('click', applyCrop);
+$('#btnCropEdit').addEventListener('click', editCrop);
+stage.addEventListener('pointerdown', e => {
+  if (currentTab === 'crop' && !cropEditing && img.src && e.target === view) { e.preventDefault(); editCrop(); }
+});
+/* Any crop control returns to edit mode first */
+$('[data-panel="crop"]').addEventListener('click', e => {
+  if (!cropEditing && e.target.closest('button,input') && !e.target.closest('.applybar')) editCrop();
+}, true);
+
+/* ---------- Crop panel actions ---------- */
+function setAspect(id) {
+  if (id === 'free') { apply(s => { s.aspect = { id: 'free', a: 0, b: 0 }; }); return; }
+  apply(s => {
+    let a, b;
+    if (id === 'orig') { const [FW, FH] = frameDims(s), g = gcd(FW, FH); a = FW / g; b = FH / g; }
+    else { const p = RATIOS.find(r => r.id === id); a = p.a; b = p.b; }
+    s.aspect = { id, a, b };
+    s.crop = fitRatioRect(s, a, b);
+  });
+}
+
+function rotate(dir) {
+  apply(s => {
+    const [FW, FH] = frameDims(s), c = s.crop;
+    const rr = r => (dir > 0 ? { x: FH - (r.y + r.h), y: r.x, w: r.h, h: r.w } : { x: r.y, y: FW - (r.x + r.w), w: r.h, h: r.w });
+    s.crop = rr(c);
+    s.blurs = (s.blurs || []).map(b => ({ ...b, ...rr(b) }));
+    const oneFlip = s.flipH !== s.flipV;
+    s.rot = (((s.rot + (oneFlip ? -dir : dir) * 90) % 360) + 360) % 360;
+    if (s.aspect.id !== 'free') {
+      const a = s.aspect.b, b = s.aspect.a;
+      s.aspect = { id: s.aspect.id === 'orig' ? 'orig' : matchRatioId(a, b), a, b };
+    }
+  });
+}
+function flip(horizontal) {
+  apply(s => {
+    const [FW, FH] = frameDims(s), c = s.crop;
+    if (horizontal) { s.flipH = !s.flipH; s.crop = { ...c, x: FW - c.x - c.w }; s.blurs = (s.blurs || []).map(b => ({ ...b, x: FW - b.x - b.w })); }
+    else { s.flipV = !s.flipV; s.crop = { ...c, y: FH - c.y - c.h }; s.blurs = (s.blurs || []).map(b => ({ ...b, y: FH - b.y - b.h })); }
+    s.angle = -s.angle;
+  });
+}
+function swapOrientation() {
+  apply(s => {
+    const [FW, FH] = frameDims(s), c = s.crop, cx = c.x + c.w / 2, cy = c.y + c.h / 2;
+    if (s.aspect.id === 'free') {
+      let w = c.h, h = c.w;
+      const k = Math.min(1, FW / w, FH / h);
+      w = Math.max(1, Math.round(w * k)); h = Math.max(1, Math.round(h * k));
+      s.crop = { x: clamp(Math.round(cx - w / 2), 0, FW - w), y: clamp(Math.round(cy - h / 2), 0, FH - h), w, h };
+    } else {
+      const a = s.aspect.b, b = s.aspect.a;
+      s.aspect = { id: matchRatioId(a, b), a, b };
+      s.crop = fitRatioRect(s, a, b);
+    }
+  });
+}
+function applyCustomRatio() {
+  let a = parseFloat($('#crA').value), b = parseFloat($('#crB').value);
+  if (!(a > 0 && b > 0)) { toast(MSG.badRatio, 'err'); return; }
+  let m = 1;
+  while ((Math.abs(a * m - Math.round(a * m)) > 1e-6 || Math.abs(b * m - Math.round(b * m)) > 1e-6) && m < 10000) m *= 10;
+  a = Math.round(a * m); b = Math.round(b * m);
+  const g = gcd(a, b); a /= g; b /= g;
+  if (a / b > 20 || b / a > 20) { toast('היחס קיצוני מדי. נסו יחס עד 20:1.', 'err'); return; }
+  apply(s => { s.aspect = { id: matchRatioId(a, b), a, b }; s.crop = fitRatioRect(s, a, b); });
+}
+function applyCustomPx() {
+  const w = parseInt($('#cpW').value, 10), h = parseInt($('#cpH').value, 10);
+  if (!(w >= 1 && h >= 1)) { toast(MSG.badPx, 'err'); return; }
+  const [FW, FH] = frameDims(state);
+  if (w > FW || h > FH) { toast(`המסגרת גדולה מהתמונה. המקסימום הוא ${FW} × ${FH} px.`, 'err'); return; }
+  const g = gcd(w, h);
+  apply(s => {
+    const c = s.crop, cx = c.x + c.w / 2, cy = c.y + c.h / 2;
+    s.aspect = { id: 'custom', a: w / g, b: h / g };
+    s.crop = { x: clamp(Math.round(cx - w / 2), 0, FW - w), y: clamp(Math.round(cy - h / 2), 0, FH - h), w, h };
+  });
+}
+
+/* ---------- Crop panel UI ---------- */
+(function buildRatioChips() {
+  const box = $('#ratioChips');
+  RATIOS.forEach(r => {
+    const b = document.createElement('button');
+    b.className = 'chip' + (r.label ? '' : ' ltr');
+    b.dataset.r = r.id;
+    b.textContent = r.label || r.id;
+    b.setAttribute('aria-pressed', 'false');
+    box.appendChild(b);
+  });
+  box.addEventListener('click', e => {
+    const b = e.target.closest('[data-r]'); if (!b || !state) return;
+    if (b.dataset.r === 'custom') {
+      customOpen = true;
+      const c = state.crop;
+      $('#cpW').value = Math.round(c.w); $('#cpH').value = Math.round(c.h);
+      if (state.aspect.a) { $('#crA').value = state.aspect.a; $('#crB').value = state.aspect.b; }
+      updateCropUI();
+      return;
+    }
+    customOpen = false;
+    setAspect(b.dataset.r);
+  });
+})();
+
+function updateCropUI() {
+  if (!state) return;
+  const asp = state.aspect;
+  const showCustom = customOpen || asp.id === 'custom';
+  $$('#ratioChips .chip').forEach(ch => {
+    const on = ch.dataset.r === 'custom' ? showCustom : (!showCustom && ch.dataset.r === asp.id);
+    ch.setAttribute('aria-pressed', String(on));
+  });
+  $('#customBox').hidden = !showCustom;
+  $$('#customBox [data-cm]').forEach(ch => ch.setAttribute('aria-pressed', String(ch.dataset.cm === customMode)));
+  $('#cmRatio').hidden = customMode !== 'ratio';
+  $('#cmPx').hidden = customMode !== 'px';
+  $('#ratioNow').textContent = (asp.id === 'custom' || asp.id === 'orig') && asp.a ? ratioLabel(asp.a, asp.b) : '';
+  angleInput.value = state.angle;
+  $('#angleOut').textContent = (+state.angle).toFixed(1) + '°';
+  $('#btnCropApply').hidden = !cropEditing;
+  $('#btnCropEdit').hidden = cropEditing;
+}
+$$('#customBox [data-cm]').forEach(b => b.addEventListener('click', () => { customMode = b.dataset.cm; updateCropUI(); }));
+$('#crApply').addEventListener('click', applyCustomRatio);
+$('#cpApply').addEventListener('click', applyCustomPx);
+['#crA', '#crB'].forEach(s => $(s).addEventListener('keydown', e => { if (e.key === 'Enter') { e.stopPropagation(); applyCustomRatio(); } }));
+['#cpW', '#cpH'].forEach(s => $(s).addEventListener('keydown', e => { if (e.key === 'Enter') { e.stopPropagation(); applyCustomPx(); } }));
+$('#btnSwap').addEventListener('click', swapOrientation);
+$('#btnCropReset').addEventListener('click', () => {
+  customOpen = false;
+  apply(s => { const [FW, FH] = frameDims(s); s.crop = { x: 0, y: 0, w: FW, h: FH }; s.aspect = { id: 'free', a: 0, b: 0 }; });
+});
+$('#btnRotL').addEventListener('click', () => rotate(-1));
+$('#btnRotR').addEventListener('click', () => rotate(1));
+$('#btnFlipH').addEventListener('click', () => flip(true));
+$('#btnFlipV').addEventListener('click', () => flip(false));
+
+liveSlider(angleInput, (s, v) => { s.angle = Math.round(v * 10) / 10; }, () => { $('#angleOut').textContent = state.angle.toFixed(1) + '°'; });
+$('#btnAngle0').addEventListener('click', () => { if (state) apply(s => { s.angle = 0; }); });
+
+/* =========================================================
+   Tab 3: Adjust + vignette
+   ========================================================= */
+const fmtSigned = v => (v > 0 ? '+' : '') + v;
+(function buildAdj() {
+  const box = $('#adjList');
+  box.innerHTML = ADJ.map(a => `
+    <div class="adj">
+      <div class="glabel">${a.label} <output class="ltr muted" data-out="${a.k}">0</output>
+        ${a.hint ? `<span class="muted small">${a.hint}</span>` : ''}
+        <button class="linkbtn grow" data-reset="${a.k}">איפוס</button></div>
+      <input type="range" min="-100" max="100" step="1" value="0" dir="ltr" data-adj="${a.k}" aria-label="${a.label}">
+    </div>`).join('');
+  ADJ.forEach(a => liveSlider($(`[data-adj="${a.k}"]`), (s, v) => { s.adj[a.k] = v; }, () => { $(`[data-out="${a.k}"]`).textContent = fmtSigned(state.adj[a.k]); }));
+  box.addEventListener('click', e => {
+    const k = e.target.closest('[data-reset]'); if (!k || !state) return;
+    apply(s => { s.adj[k.dataset.reset] = 0; });
+  });
+})();
+
+liveSlider($('#vigA'), (s, v) => { s.vig.a = v; }, () => { $('#vigAOut').textContent = state.vig.a; updateVigOverlay(); });
+liveSlider($('#vigF'), (s, v) => { s.vig.f = v; }, () => { $('#vigFOut').textContent = state.vig.f; });
+$('#vigCol').addEventListener('click', e => {
+  const b = e.target.closest('[data-vc]'); if (!b || !state) return;
+  apply(s => { s.vig.col = b.dataset.vc; if (!s.vig.a) s.vig.a = 40; });
+});
+$('#vigCenter').addEventListener('click', () => { if (state) apply(s => { s.vig.cx = 0.5; s.vig.cy = 0.5; }); });
+$('#vigReset').addEventListener('click', () => { if (state) apply(s => { s.vig = defaultVig(); }); });
+
+function updateAdjUI() {
+  if (!state) return;
+  ADJ.forEach(a => {
+    const v = state.adj[a.k];
+    $(`[data-adj="${a.k}"]`).value = v;
+    $(`[data-out="${a.k}"]`).textContent = fmtSigned(v);
+    $(`[data-reset="${a.k}"]`).disabled = !v;
+  });
+  const v = state.vig;
+  $('#vigA').value = v.a; $('#vigAOut').textContent = v.a;
+  $('#vigF').value = v.f; $('#vigFOut').textContent = v.f;
+  $$('#vigCol [data-vc]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.vc === v.col)));
+  const centered = Math.abs(v.cx - 0.5) < 0.005 && Math.abs(v.cy - 0.5) < 0.005;
+  $('#vigCenter').disabled = centered;
+  $('#vigPos').textContent = centered ? '(באמצע)' : '(הוזז)';
+  $('#vigReset').disabled = same(v, defaultVig());
+}
+
+/* Drag the vignette center on the image */
+function updateVigOverlay() {
+  const show = !!img.src && currentTab === 'adjust' && !showingOriginal && state && state.vig.a > 0;
+  vigLayer.hidden = !show;
+  if (!show) return;
+  const { sc, left, top, region } = viewInfo, c = state.crop, v = state.vig;
+  vigDot.style.left = left + (c.x + v.cx * c.w - region.x) * sc + 'px';
+  vigDot.style.top = top + (c.y + v.cy * c.h - region.y) * sc + 'px';
+}
+let vg = null;
+function vigSet(e) {
+  const p = toFrame(e.clientX, e.clientY), c = state.crop;
+  state.vig.cx = Math.round(clamp((p.x - c.x) / c.w, 0, 1) * 1000) / 1000;
+  state.vig.cy = Math.round(clamp((p.y - c.y) / c.h, 0, 1) * 1000) / 1000;
+  scheduleRender();
+}
+vigLayer.addEventListener('pointerdown', e => {
+  if (!state || vg) return;
+  e.preventDefault();
+  try { vigLayer.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
+  vg = { id: e.pointerId, snap: clone(state) };
+  vigSet(e);
+});
+vigLayer.addEventListener('pointermove', e => { if (vg && e.pointerId === vg.id) vigSet(e); });
+function vigUp(e) { if (!vg || e.pointerId !== vg.id) return; const s = vg.snap; vg = null; commit(s); }
+vigLayer.addEventListener('pointerup', vigUp);
+vigLayer.addEventListener('pointercancel', vigUp);
+
+/* =========================================================
+   Tab 4: Signatures — storage (IndexedDB)
+   ========================================================= */
+const DB = (() => {
+  let dbp = null, mem = null;   // mem: fallback when IndexedDB is unavailable
+  function open() {
+    if (dbp) return dbp;
+    dbp = new Promise((res, rej) => {
+      if (!window.indexedDB) { rej(new Error('noidb')); return; }
+      let r;
+      try { r = indexedDB.open('obn-shop', 1); } catch (e) { rej(e); return; }
+      r.onupgradeneeded = () => {
+        const db = r.result;
+        if (!db.objectStoreNames.contains('sigs')) db.createObjectStore('sigs', { keyPath: 'id' });
+        if (!db.objectStoreNames.contains('prefs')) db.createObjectStore('prefs');
+      };
+      r.onsuccess = () => res(r.result);
+      r.onerror = () => rej(r.error);
+      r.onblocked = () => rej(new Error('blocked'));
+    }).catch(() => { mem = { sigs: new Map(), prefs: new Map() }; toast(MSG.sigNoDb, 'err', 6000); return null; });
+    return dbp;
+  }
+  function tx(store, mode, fn) {
+    return open().then(db => {
+      if (!db) return fn(null);
+      return new Promise((res, rej) => {
+        const t = db.transaction(store, mode), st = t.objectStore(store);
+        let out;
+        const r = fn(st);
+        if (r) r.onsuccess = () => { out = r.result; };
+        t.oncomplete = () => res(out);
+        t.onerror = () => rej(t.error);
+        t.onabort = () => rej(t.error || new Error('abort'));
+      });
+    });
+  }
+  return {
+    all: () => tx('sigs', 'readonly', st => st ? st.getAll() : null).then(v => v || (mem ? Array.from(mem.sigs.values()) : [])),
+    put: rec => tx('sigs', 'readwrite', st => st ? st.put(rec) : (mem.sigs.set(rec.id, rec), null)),
+    del: id => tx('sigs', 'readwrite', st => st ? st.delete(id) : (mem.sigs.delete(id), null)),
+    getPref: k => tx('prefs', 'readonly', st => st ? st.get(k) : null).then(v => v !== undefined && v !== null ? v : (mem ? mem.prefs.get(k) : undefined)),
+    setPref: (k, v) => tx('prefs', 'readwrite', st => st ? st.put(v, k) : (mem.prefs.set(k, v), null))
+  };
+})();
+
+let library = [];          // [{id, name, blob, w, h, created, url}]
+let lastSig = null;        // {cx, cy, sz, op, anchor}
+let persistAsked = false;
+
+async function loadLibrary() {
+  try {
+    const recs = await DB.all();
+    recs.sort((a, b) => a.created - b.created);
+    for (const r of recs) await registerSig(r);
+    library = recs;
+    lastSig = (await DB.getPref('sigLast')) || null;
+  } catch (e) { library = []; }
+  renderLibrary();
+}
+async function registerSig(rec) {
+  if (!rec.url) rec.url = URL.createObjectURL(rec.blob);
+  if (!sigImgs.has(rec.id)) {
+    const el = new Image();
+    el.src = rec.url;
+    try { await (el.decode ? el.decode() : new Promise((r, j) => { el.onload = r; el.onerror = j; })); } catch (e) { /* broken image */ }
+    sigImgs.set(rec.id, el);
+  }
+  return rec;
+}
+function askPersist() {
+  if (persistAsked) return; persistAsked = true;
+  try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) { /* ignore */ }
+}
+
+/* Returns {w, h, transparent} */
+async function inspectSig(blob) {
+  const { el, url } = await decodeBlob(blob);
+  try {
+    const w = el.naturalWidth, h = el.naturalHeight;
+    if (!w || !h) throw new Error('empty');
+    const k = Math.min(1, 400 / Math.max(w, h));
+    const cv = mkCanvas(Math.max(1, Math.round(w * k)), Math.max(1, Math.round(h * k)));
+    const x = ctx2d(cv, { willReadFrequently: true });
+    x.drawImage(el, 0, 0, cv.width, cv.height);
+    const d = x.getImageData(0, 0, cv.width, cv.height).data;
+    let transparent = false;
+    for (let i = 3; i < d.length; i += 4) if (d[i] < 250) { transparent = true; break; }
+    freeCanvas(cv);
+    return { w, h, transparent };
+  } finally { URL.revokeObjectURL(url); }
+}
+
+async function addSigFile(file) {
+  if (!file) return;
+  const type = (file.type || '').toLowerCase(), ext = (file.name || '').split('.').pop().toLowerCase();
+  const isPng = type === 'image/png' || ext === 'png', isWebp = type === 'image/webp' || ext === 'webp';
+  if (!isPng && !isWebp) { toast(MSG.sigNotPng, 'err'); return; }
+  setBusy(true);
+  let info;
+  try { info = await inspectSig(file); }
+  catch (e) { setBusy(false); toast(MSG.corrupt, 'err'); return; }
+  setBusy(false);
+  const warn = $('#sigWarn');
+  if (!info.transparent) {
+    if (!confirm(MSG.sigNotTransparent)) return;
+    warn.textContent = '⚠️ החתימה שנשמרה אינה שקופה, ולכן הרקע שלה יופיע על התמונה.';
+    warn.hidden = false;
+  } else warn.hidden = true;
+  const base = (file.name || 'חתימה').replace(/\.[^.]+$/, '');
+  let name = prompt(MSG.sigName, base);
+  if (name === null) return;
+  name = name.trim() || base;
+  const rec = { id: uid(), name, blob: file.type ? file : new Blob([file], { type: isPng ? 'image/png' : 'image/webp' }), w: info.w, h: info.h, created: Date.now() };
+  try {
+    await DB.put({ id: rec.id, name: rec.name, blob: rec.blob, w: rec.w, h: rec.h, created: rec.created });
+    askPersist();
+  } catch (e) { toast(MSG.sigSaveFail, 'err'); return; }
+  await registerSig(rec);
+  library.push(rec);
+  renderLibrary();
+  toast(`"${name}" נשמרה בספרייה.`);
+}
+
+async function renameSig(id) {
+  const rec = library.find(r => r.id === id); if (!rec) return;
+  const name = prompt(MSG.sigName, rec.name);
+  if (name === null || !name.trim()) return;
+  rec.name = name.trim();
+  try { await DB.put({ id: rec.id, name: rec.name, blob: rec.blob, w: rec.w, h: rec.h, created: rec.created }); }
+  catch (e) { toast(MSG.sigSaveFail, 'err'); }
+  renderLibrary();
+}
+async function deleteSig(id) {
+  const rec = library.find(r => r.id === id); if (!rec) return;
+  if (!confirm(MSG.sigDelete(rec.name))) return;
+  try { await DB.del(id); } catch (e) { toast(MSG.sigSaveFail, 'err'); return; }
+  library = library.filter(r => r.id !== id);
+  // the decoded image stays in memory, so layers already on the image (and undo) keep working
+  renderLibrary();
+}
+
+function renderLibrary() {
+  const grid = $('#sigGrid');
+  $('#sigEmpty').hidden = library.length > 0;
+  $('#btnSigBackup').disabled = !library.length;
+  const canAdd = !!img.src;
+  grid.innerHTML = library.map(r => `
+    <div class="sig-card" data-id="${r.id}">
+      <button class="sig-thumb" data-sa="add" ${canAdd ? '' : 'disabled'} title="הוספה לתמונה" aria-label="הוספת ${esc(r.name)} לתמונה"><img src="${r.url}" alt=""></button>
+      <div class="sig-name" title="${esc(r.name)}">${esc(r.name)}</div>
+      <div class="sig-actions">
+        <button class="add" data-sa="add" ${canAdd ? '' : 'disabled'}>+ הוספה</button>
+        <span>
+          <button class="ibtn" data-sa="ren" title="שינוי שם" aria-label="שינוי שם">${iconSvg('pencil')}</button>
+          <button class="ibtn" data-sa="del" title="מחיקה" aria-label="מחיקה">${iconSvg('trash')}</button>
+        </span>
+      </div>
+    </div>`).join('');
+}
+$('#sigGrid').addEventListener('click', e => {
+  const b = e.target.closest('[data-sa]'); if (!b || b.disabled) return;
+  const id = b.closest('[data-id]').dataset.id;
+  if (b.dataset.sa === 'add') addLayer(id);
+  else if (b.dataset.sa === 'ren') renameSig(id);
+  else if (b.dataset.sa === 'del') deleteSig(id);
+});
+$('#btnSigUpload').addEventListener('click', () => $('#sigInput').click());
+$('#sigInput').addEventListener('change', e => { const f = e.target.files && e.target.files[0]; e.target.value = ''; addSigFile(f); });
+
+/* ---------- Backup / restore: one JSON file, each signature embedded as its original PNG/WebP bytes (Base64) ---------- */
+function blobToDataURL(blob) {
+  return new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = () => rej(r.error); r.readAsDataURL(blob); });
+}
+function dataURLToBlob(u) {
+  const m = /^data:([^;,]+);base64,(.*)$/.exec(u || '');
+  if (!m) throw new Error('bad');
+  const bin = atob(m[2]), a = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) a[i] = bin.charCodeAt(i);
+  return new Blob([a], { type: m[1] });
+}
+$('#btnSigBackup').addEventListener('click', async () => {
+  if (!library.length) { toast(MSG.backupEmpty); return; }
+  setBusy(true);
+  try {
+    const sigs = [];
+    for (const r of library) sigs.push({ name: r.name, w: r.w, h: r.h, created: r.created, data: await blobToDataURL(r.blob) });
+    const json = JSON.stringify({ app: 'OBN-Shop', type: 'signatures', version: 1, exported: new Date().toISOString(), sigs });
+    const d = new Date(), p = n => String(n).padStart(2, '0');
+    download(new Blob([json], { type: 'application/json' }), `OBN-Shop_signatures_${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}.json`);
+    toast(MSG.backupDone(sigs.length));
+  } catch (e) { toast(MSG.sigSaveFail, 'err'); }
+  finally { setBusy(false); }
+});
+$('#btnSigRestore').addEventListener('click', () => $('#sigRestoreInput').click());
+$('#sigRestoreInput').addEventListener('change', async e => {
+  const f = e.target.files && e.target.files[0]; e.target.value = '';
+  if (!f) return;
+  setBusy(true);
+  try {
+    let data;
+    try { data = JSON.parse(await f.text()); } catch (err) { throw new Error('bad'); }
+    if (!data || data.app !== 'OBN-Shop' || !Array.isArray(data.sigs)) throw new Error('bad');
+    let added = 0, skipped = 0;
+    for (const s of data.sigs) {
+      const blob = dataURLToBlob(s.data);
+      if (!/^image\/(png|webp)$/.test(blob.type)) continue;
+      const dup = library.find(r => r.name === s.name && r.blob.size === blob.size);
+      if (dup) { skipped++; continue; }
+      const info = await inspectSig(blob);
+      const rec = { id: uid(), name: String(s.name || 'חתימה').slice(0, 80), blob, w: info.w, h: info.h, created: +s.created || Date.now() };
+      await DB.put({ id: rec.id, name: rec.name, blob: rec.blob, w: rec.w, h: rec.h, created: rec.created });
+      await registerSig(rec);
+      library.push(rec); added++;
+    }
+    askPersist();
+    renderLibrary();
+    toast(MSG.restoreDone(added, skipped));
+  } catch (err) { toast(MSG.restoreBad, 'err'); }
+  finally { setBusy(false); }
+});
+
+/* =========================================================
+   Tab 4: Signatures — layers on the image
+   ========================================================= */
+function placeAnchor(L, crop, anchor) {
+  const m = Math.min(crop.w, crop.h), d = layerSize(L, crop), w = d.w, h = d.h, th = L.rot * Math.PI / 180;
+  const bw = Math.abs(w * Math.cos(th)) + Math.abs(h * Math.sin(th));
+  const bh = Math.abs(w * Math.sin(th)) + Math.abs(h * Math.cos(th));
+  const mg = SIG_MARGIN * m;
+  let x = crop.w / 2, y = crop.h / 2;
+  if (anchor.includes('l')) x = mg + bw / 2;
+  if (anchor.includes('r')) x = crop.w - mg - bw / 2;
+  if (anchor[0] === 't') y = mg + bh / 2;
+  if (anchor[0] === 'b') y = crop.h - mg - bh / 2;
+  L.cx = x / crop.w; L.cy = y / crop.h;
+}
+function fitSize(L, crop) {
+  const m = Math.min(crop.w, crop.h);
+  const maxW = Math.min(crop.w * 0.9, (crop.h * 0.9) / L.ar);
+  L.sz = clamp(L.sz, 0.02, maxW / m);
+}
+function addLayer(sid) {
+  if (!img.src || !state) { toast(MSG.sigNeedImage); return; }
+  const rec = library.find(r => r.id === sid); if (!rec) return;
+  const L = { id: uid(), sid, cx: 0.5, cy: 0.5, sz: 0.3, ar: rec.h / rec.w, rot: 0, op: 100 };
+  if (lastSig) { L.sz = lastSig.sz; L.op = lastSig.op; L.cx = lastSig.cx; L.cy = lastSig.cy; }
+  fitSize(L, state.crop);
+  if (lastSig && lastSig.anchor) placeAnchor(L, state.crop, lastSig.anchor);
+  else if (!lastSig) placeAnchor(L, state.crop, 'br');
+  L.cx = clamp(L.cx, 0, 1); L.cy = clamp(L.cy, 0, 1);
+  apply(s => { s.sigs.push(L); });
+  selSig = L.id;
+  if (currentTab !== 'sign') setTab('sign');
+  onChange();
+}
+function selectedLayer() { return state && selSig ? state.sigs.find(l => l.id === selSig) : null; }
+function rememberLayer(L, anchor) {
+  if (!L) return;
+  lastSig = { cx: L.cx, cy: L.cy, sz: L.sz, op: L.op, anchor: anchor || null };
+  DB.setPref('sigLast', lastSig).catch(() => {});
+}
+function removeSelected() {
+  const L = selectedLayer(); if (!L) return;
+  apply(s => { s.sigs = s.sigs.filter(l => l.id !== L.id); });
+  selSig = null; onChange();
+}
+
+function updateSigPanel() {
+  const can = !!img.src;
+  $$('#sigGrid [data-sa="add"]').forEach(b => { b.disabled = !can; });
+  const n = state ? state.sigs.filter(l => !isText(l)).length : 0;
+  const L = isText(selectedLayer()) ? null : selectedLayer();
+  $('#sigCount').textContent = n ? `(${n})` : '';
+  let hint;
+  if (!img.src) hint = 'פתחו תמונה כדי להוסיף עליה חתימה. את הספרייה אפשר לנהל גם בלי תמונה.';
+  else if (!n) hint = 'בחרו חתימה מהספרייה ולחצו "הוספה".';
+  else if (!L) hint = 'הקישו על חתימה או על שכבה בתמונה כדי לבחור אותה.';
+  else hint = 'גררו כדי להזיז. הריבוע בפינה משנה גודל, והעיגול שמעל מסובב. בטלפון אפשר לצבוט בשתי אצבעות.';
+  $('#sigHint').textContent = hint;
+  $('#sigControls').hidden = !L;
+  if (L) { $('#sigOp').value = L.op; $('#opOut').textContent = L.op + '%'; }
+}
+
+function updateSigOverlay() {
+  const show = !!img.src && (currentTab === 'sign' || currentTab === 'text') && !showingOriginal;
+  sigLayer.hidden = !show;
+  const cur = selectedLayer();
+  const L = show && cur && (currentTab === 'text') === isText(cur) ? cur : null;
+  sigSel.hidden = !L;
+  if (!L) return;
+  const { sc, left, top, region } = viewInfo, b = layerBox(L, state.crop);
+  const w = Math.max(8, b.w * sc), h = Math.max(8, b.h * sc);
+  const x = left + (b.x - region.x) * sc, y = top + (b.y - region.y) * sc;
+  Object.assign(sigSel.style, { left: (x - w / 2) + 'px', top: (y - h / 2) + 'px', width: w + 'px', height: h + 'px', transform: `rotate(${L.rot}deg)` });
+}
+
+/* Pointer → frame coordinates */
+function toFrame(clientX, clientY) {
+  const sr = stage.getBoundingClientRect(), { sc, left, top, region } = viewInfo;
+  return { x: region.x + (clientX - sr.left - left) / sc, y: region.y + (clientY - sr.top - top) / sc };
+}
+function hitLayer(p) {
+  const pad = 10 / viewInfo.sc;
+  for (let i = state.sigs.length - 1; i >= 0; i--) {
+    const L = state.sigs[i];
+    if ((currentTab === 'text') !== isText(L)) continue;
+    const b = layerBox(L, state.crop), th = -L.rot * Math.PI / 180;
+    const dx = p.x - b.x, dy = p.y - b.y;
+    const lx = dx * Math.cos(th) - dy * Math.sin(th), ly = dx * Math.sin(th) + dy * Math.cos(th);
+    if (Math.abs(lx) <= b.w / 2 + pad && Math.abs(ly) <= b.h / 2 + pad) return L;
+  }
+  return null;
+}
+
+const ptrs = new Map();
+let sg = null;   // signature gesture
+function sigRebase() {
+  const L = selectedLayer(); if (!L || !sg) return;
+  sg.L0 = { ...L };
+  if (sg.mode === 'pending') return;
+  const pts = Array.from(ptrs.values());
+  if (pts.length >= 2 && (sg.mode === 'move' || sg.mode === 'pinch')) {
+    const [a, b] = pts;
+    sg.mode = 'pinch';
+    sg.d0 = Math.hypot(b.x - a.x, b.y - a.y) || 1;
+    sg.a0 = Math.atan2(b.y - a.y, b.x - a.x);
+    sg.m0 = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+  } else if (pts.length === 1) {
+    if (sg.mode === 'pinch') sg.mode = 'move';
+    sg.p0 = { ...pts[0] };
+    const c = layerBox(L, state.crop);
+    sg.c = c;
+    sg.d0 = Math.hypot(sg.p0.x - c.x, sg.p0.y - c.y) || 1;
+    sg.a0 = Math.atan2(sg.p0.y - c.y, sg.p0.x - c.x);
+  }
+}
+sigLayer.addEventListener('pointerdown', e => {
+  if (!state) return;
+  if (sg && sg.mode !== 'move' && sg.mode !== 'pinch' && sg.mode !== 'pending') return;   // handle drag: ignore extra fingers
+  const handle = e.target.closest('[data-sh]');
+  e.preventDefault();
+  try { sigLayer.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
+  const pt = toFrame(e.clientX, e.clientY);
+  ptrs.set(e.pointerId, pt);
+  if (!sg) {
+    const kind = handle ? handle.dataset.sh : null;
+    var wasSel = false;
+    let mode = kind === 'scl' ? 'scale' : kind === 'rot' ? 'rotate' : 'move';
+    if (!handle) {
+      const hit = hitLayer(pt);
+      if (hit) { wasSel = selSig === hit.id; if (!wasSel) { selSig = hit.id; updateSigPanel(); updateTextPanel(); } }
+      else if (selSig) mode = 'pending';       // a second finger may start a pinch on the selected signature
+      else { ptrs.delete(e.pointerId); return; }
+    }
+    sg = { mode, snap: clone(state), del: kind === 'del', start: { x: e.clientX, y: e.clientY }, moved: false, wasSel, t0: Date.now() };
+  } else if (sg.mode === 'pending') sg.mode = 'pinch';
+  sigRebase();
+  updateSigOverlay();
+});
+sigLayer.addEventListener('pointermove', e => {
+  if (!sg || !ptrs.has(e.pointerId)) return;
+  ptrs.set(e.pointerId, toFrame(e.clientX, e.clientY));
+  if (!sg.moved && Math.hypot(e.clientX - sg.start.x, e.clientY - sg.start.y) > 4) sg.moved = true;
+  if (sg.mode === 'pending') return;
+  const L = selectedLayer(); if (!L) return;
+  const c = state.crop, L0 = sg.L0, m = Math.min(c.w, c.h), pts = Array.from(ptrs.values());
+  const maxSz = Math.max(c.w, c.h) * 1.5 / m;
+  if (sg.mode === 'move') {
+    const p = pts[0];
+    L.cx = clamp(L0.cx + (p.x - sg.p0.x) / c.w, 0, 1);
+    L.cy = clamp(L0.cy + (p.y - sg.p0.y) / c.h, 0, 1);
+  } else if (sg.mode === 'scale') {
+    const p = pts[0], d = Math.hypot(p.x - sg.c.x, p.y - sg.c.y);
+    L.sz = clamp(L0.sz * d / sg.d0, isText(L) ? 0.01 : 0.02, isText(L) ? 0.6 : maxSz);
+  } else if (sg.mode === 'rotate') {
+    const p = pts[0], a = Math.atan2(p.y - sg.c.y, p.x - sg.c.x);
+    L.rot = snapAngle(L0.rot + (a - sg.a0) * 180 / Math.PI);
+  } else if (sg.mode === 'pinch' && pts.length >= 2) {
+    const [a, b] = pts;
+    const d = Math.hypot(b.x - a.x, b.y - a.y), ang = Math.atan2(b.y - a.y, b.x - a.x);
+    const mid = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+    L.sz = clamp(L0.sz * d / sg.d0, isText(L) ? 0.01 : 0.02, isText(L) ? 0.6 : maxSz);
+    L.rot = snapAngle(L0.rot + (ang - sg.a0) * 180 / Math.PI);
+    L.cx = clamp(L0.cx + (mid.x - sg.m0.x) / c.w, 0, 1);
+    L.cy = clamp(L0.cy + (mid.y - sg.m0.y) / c.h, 0, 1);
+  }
+  scheduleRender();
+});
+function sigUp(e) {
+  if (!ptrs.has(e.pointerId)) return;
+  ptrs.delete(e.pointerId);
+  if (!sg) return;
+  if (ptrs.size) { sigRebase(); return; }
+  const g = sg; sg = null;
+  if (g.mode === 'pending' && !g.moved) { selSig = null; updateSigPanel(); updateTextPanel(); updateSigOverlay(); return; }
+  if (!g.moved && g.mode === 'move' && g.wasSel && isText(selectedLayer())) { focusTextInput(); }
+  if (g.del && !g.moved && e.type === 'pointerup') { state = g.snap; removeSelected(); return; }
+  const L = selectedLayer();
+  if (L && !isText(L) && !L.t && !same(g.snap.sigs, state.sigs)) rememberLayer(L, null);
+  commit(g.snap);
+}
+sigLayer.addEventListener('pointerup', sigUp);
+sigLayer.addEventListener('pointercancel', sigUp);
+// keyboard activation of the delete button (pointer taps are handled above)
+sigSel.querySelector('[data-sh="del"]').addEventListener('click', e => { if (e.detail === 0) removeSelected(); });
+
+function snapAngle(a) {
+  a = ((a + 180) % 360 + 360) % 360 - 180;
+  for (const t of [-180, -90, 0, 90, 180]) if (Math.abs(a - t) < 3) return t === -180 ? 180 : t;
+  return Math.round(a * 10) / 10;
+}
+
+/* panel controls */
+const QP = [['tl', 'פינה שמאלית עליונה'], ['tr', 'פינה ימנית עליונה'], ['c', 'מרכז'], ['bl', 'פינה שמאלית תחתונה'], ['br', 'פינה ימנית תחתונה']];
+$$('[data-qp]').forEach(g => {
+  g.innerHTML = QP.map(([p, t]) => `<button class="${p}" data-pos="${p}" title="${t}" aria-label="${t}"></button>`).join('');
+  g.addEventListener('click', e => {
+    const b = e.target.closest('[data-pos]'); const L = selectedLayer(); if (!b || !L) return;
+    apply(s => { const l = s.sigs.find(x => x.id === L.id); placeAnchor(l, s.crop, b.dataset.pos); });
+    if (!L.t) rememberLayer(selectedLayer(), b.dataset.pos);
+    else if (isText(L)) rememberText(selectedLayer(), b.dataset.pos);
+  });
+});
+let opSnap = null;
+$('#sigOp').addEventListener('input', e => {
+  const L = selectedLayer(); if (!L) return;
+  if (!opSnap) opSnap = clone(state);
+  L.op = +e.target.value; $('#opOut').textContent = L.op + '%';
+  scheduleRender();
+});
+$('#sigOp').addEventListener('change', () => {
+  if (!opSnap) return; const s = opSnap; opSnap = null;
+  const L = selectedLayer();
+  if (L && !L.t) { lastSig = { ...(lastSig || {}), cx: L.cx, cy: L.cy, sz: L.sz, op: L.op, anchor: lastSig ? lastSig.anchor : null }; DB.setPref('sigLast', lastSig).catch(() => {}); }
+  commit(s);
+});
+$('#btnSigRemove').addEventListener('click', removeSelected);
+
+
+/* =========================================================
+   Tab: Text
+   ========================================================= */
+const TEXT_DEFAULT = { f: 'sans', b: true, i: false, al: 'center', col: '#ffffff', sz: 0.08, op: 100,
+  st: { on: true, c: '#000000', w: 18 }, sh: { on: false, c: '#000000', b: 35, d: 20, a: 80 }, bg: { on: false, c: '#000000', a: 55 }, anchor: null };
+let txtLast = null;
+DB.getPref('txtLast').then(v => { if (v) txtLast = v; }).catch(() => {});
+const txtInput = $('#txtInput');
+
+function textStyle(L) { return { f: L.f, b: L.b, i: L.i, al: L.al, col: L.col, sz: L.sz, op: L.op, st: { ...L.st }, sh: { ...L.sh }, bg: { ...L.bg } }; }
+function rememberText(L, anchor) {
+  if (!isText(L)) return;
+  txtLast = { ...textStyle(L), anchor: anchor !== undefined ? anchor : (txtLast ? txtLast.anchor : null) };
+  DB.setPref('txtLast', txtLast).catch(() => {});
+}
+function addText(from) {
+  if (!img.src || !state) { toast(MSG.textNeedImage); return; }
+  const base = from ? { ...textStyle(from), text: from.text } : { ...clone(TEXT_DEFAULT), ...(txtLast ? clone(txtLast) : {}), text: 'טקסט' };
+  const L = { id: uid(), t: 'text', text: base.text, f: base.f, b: base.b, i: base.i, al: base.al, col: base.col, sz: base.sz, op: base.op,
+    st: base.st, sh: base.sh, bg: base.bg, cx: 0.5, cy: 0.5, rot: from ? from.rot : 0 };
+  if (from) { L.cx = clamp(from.cx + 0.04, 0, 1); L.cy = clamp(from.cy + 0.04, 0, 1); }
+  else if (txtLast && txtLast.anchor) placeAnchor(L, state.crop, txtLast.anchor);
+  apply(s => { s.sigs.push(L); });
+  selSig = L.id;
+  if (currentTab !== 'text') setTab('text');
+  onChange();
+  if (!from) focusTextInput();
+}
+function focusTextInput() {
+  if (currentTab !== 'text') return;
+  sheet.classList.remove('collapsed');
+  setTimeout(() => { txtInput.focus(); txtInput.select(); }, 30);
+}
+$('#btnAddText').addEventListener('click', () => addText());
+$('#btnTxtDup').addEventListener('click', () => { const L = selectedLayer(); if (isText(L)) addText(L); });
+$('#btnTxtRemove').addEventListener('click', removeSelected);
+
+/* typing: live preview, one undo step per editing session */
+let txtSnap = null;
+txtInput.addEventListener('input', () => {
+  const L = selectedLayer(); if (!isText(L)) return;
+  if (!txtSnap) txtSnap = clone(state);
+  L.text = txtInput.value;
+  scheduleRender();
+});
+txtInput.addEventListener('change', () => { if (txtSnap) { const s = txtSnap; txtSnap = null; commit(s); } });
+txtInput.addEventListener('keydown', e => { if (e.key === 'Escape') txtInput.blur(); });
+
+function selApply(mut) {
+  const L = selectedLayer(); if (!isText(L)) return;
+  apply(s => mut(s.sigs.find(x => x.id === L.id)));
+  rememberText(selectedLayer());
+}
+/* live control bound to the selected text layer */
+function txtLive(el, set) {
+  let snap = null;
+  el.addEventListener('input', () => {
+    const L = selectedLayer(); if (!isText(L)) return;
+    if (!snap) snap = clone(state);
+    set(L, el.value);
+    updateTextPanel(); scheduleRender();
+  });
+  el.addEventListener('change', () => { if (!snap) return; const s = snap; snap = null; commit(s); rememberText(selectedLayer()); });
+}
+(function buildTextUI() {
+  $('#txtFont').innerHTML = Object.entries(FONTS).map(([k, f]) => `<button class="chip fnt" data-f="${k}" style='font-family:${f.css}'>${f.label}</button>`).join('');
+  $('#txtFont').addEventListener('click', e => { const b = e.target.closest('[data-f]'); if (b) selApply(L => { L.f = b.dataset.f; }); });
+  $('#txtBold').addEventListener('click', () => selApply(L => { L.b = !L.b; }));
+  $('#txtItalic').addEventListener('click', () => selApply(L => { L.i = !L.i; }));
+  $$('[data-al]').forEach(b => b.addEventListener('click', () => selApply(L => { L.al = b.dataset.al; })));
+  const paths = { col: ['col'], st: ['st', 'c'], sh: ['sh', 'c'], bg: ['bg', 'c'] };
+  const setPath = (L, p, v) => { if (p.length === 1) L[p[0]] = v; else L[p[0]][p[1]] = v; };
+  $$('[data-swatch]').forEach(box => {
+    const p = paths[box.dataset.swatch];
+    const picker = box.querySelector('input[type=color]');
+    SWATCHES.forEach(c => {
+      const b = document.createElement('button');
+      b.className = 'sw'; b.style.background = c; b.dataset.c = c; b.setAttribute('aria-label', c); b.title = c;
+      box.insertBefore(b, picker);
+    });
+    box.addEventListener('click', e => { const b = e.target.closest('.sw'); if (b) selApply(L => setPath(L, p, b.dataset.c)); });
+    txtLive(picker, (L, v) => setPath(L, p, v));
+  });
+  txtLive($('#txtSize'), (L, v) => { L.sz = +v / 100; });
+  txtLive($('#txtOp'), (L, v) => { L.op = +v; });
+  txtLive($('#stW'), (L, v) => { L.st.w = +v; });
+  txtLive($('#shB'), (L, v) => { L.sh.b = +v; });
+  txtLive($('#shD'), (L, v) => { L.sh.d = +v; });
+  txtLive($('#shA'), (L, v) => { L.sh.a = +v; });
+  txtLive($('#tbgA'), (L, v) => { L.bg.a = +v; });
+  $('#stOn').addEventListener('change', e => selApply(L => { L.st.on = e.target.checked; }));
+  $('#shOn').addEventListener('change', e => selApply(L => { L.sh.on = e.target.checked; }));
+  $('#bgOn').addEventListener('change', e => selApply(L => { L.bg.on = e.target.checked; }));
+})();
+
+function updateTextPanel() {
+  const L = selectedLayer(), on = isText(L);
+  const n = state ? state.sigs.filter(isText).length : 0;
+  $('#txtHint').textContent = !img.src ? 'פתחו תמונה כדי להוסיף עליה טקסט.'
+    : on ? 'גררו את הטקסט כדי להזיז. הריבוע בפינה משנה גודל והעיגול שמעל מסובב. הקשה כפולה על הטקסט עוברת לעריכה.'
+    : n ? 'הקישו על טקסט בתמונה כדי לערוך אותו, או הוסיפו טקסט חדש.' : 'לחצו "הוספת טקסט" והקלידו.';
+  $('#txtControls').hidden = !on;
+  if (!on) return;
+  if (document.activeElement !== txtInput && txtInput.value !== L.text) txtInput.value = L.text;
+  $$('#txtFont [data-f]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.f === L.f)));
+  $('#txtBold').setAttribute('aria-pressed', String(!!L.b));
+  $('#txtItalic').setAttribute('aria-pressed', String(!!L.i));
+  $$('[data-al]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.al === L.al)));
+  const setSw = (key, val) => {
+    const box = $(`[data-swatch="${key}"]`);
+    $$('.sw', box).forEach(b => b.setAttribute('aria-pressed', String(b.dataset.c.toLowerCase() === String(val).toLowerCase())));
+    box.querySelector('input[type=color]').value = val;
+  };
+  setSw('col', L.col); setSw('st', L.st.c); setSw('sh', L.sh.c); setSw('bg', L.bg.c);
+  $('#txtSize').value = Math.round(L.sz * 200) / 2; $('#txtSizeOut').textContent = (Math.round(L.sz * 1000) / 10) + '%';
+  $('#txtOp').value = L.op; $('#txtOpOut').textContent = L.op + '%';
+  $('#stOn').checked = L.st.on; $('#stBody').hidden = !L.st.on; $('#stW').value = L.st.w; $('#stWOut').textContent = L.st.w;
+  $('#shOn').checked = L.sh.on; $('#shBody').hidden = !L.sh.on;
+  $('#shB').value = L.sh.b; $('#shBOut').textContent = L.sh.b;
+  $('#shD').value = L.sh.d; $('#shDOut').textContent = L.sh.d;
+  $('#shA').value = L.sh.a == null ? 80 : L.sh.a; $('#shAOut').textContent = (L.sh.a == null ? 80 : L.sh.a) + '%';
+  $('#bgOn').checked = L.bg.on; $('#bgBody').hidden = !L.bg.on; $('#tbgA').value = L.bg.a; $('#tbgAOut').textContent = L.bg.a + '%';
+}
+
+/* =========================================================
+   Pasted images become layers (undoable) when an image is already open
+   ========================================================= */
+async function addImageLayer(file) {
+  setBusy(true);
+  let d;
+  try { d = await decodeBlob(file); } catch (e) { setBusy(false); toast(MSG.corrupt, 'err'); return; }
+  try {
+    const el = d.el, w = el.naturalWidth, h = el.naturalHeight;
+    if (!w || !h) throw new Error('empty');
+    const k = Math.min(1, 3000 / Math.max(w, h));
+    const cv = mkCanvas(Math.max(1, Math.round(w * k)), Math.max(1, Math.round(h * k)));
+    ctx2d(cv).drawImage(el, 0, 0, cv.width, cv.height);
+    const sid = 'p_' + uid();
+    sigImgs.set(sid, cv);
+    const c = state.crop, m = Math.min(c.w, c.h), ar = cv.height / cv.width;
+    const lw = Math.min(c.w * 0.6, (c.h * 0.6) / ar);
+    const L = { id: uid(), t: 'img', sid, cx: 0.5, cy: 0.5, sz: lw / m, ar, rot: 0, op: 100 };
+    apply(s => { s.sigs.push(L); });
+    selSig = L.id;
+    if (currentTab !== 'sign') setTab('sign');
+    onChange();
+    toast(MSG.pastedLayer, 'info', 5000);
+  } catch (e) { toast(e.code === 'memory' ? MSG.memoryOpen : MSG.corrupt, 'err'); }
+  finally { URL.revokeObjectURL(d.url); setBusy(false); }
+}
+
+
+/* =========================================================
+   Tab: Blur / pixelate regions
+   ========================================================= */
+const blurLayer = $('#blurLayer');
+let blurLast = { m: 'blur', sh: 'rect', str: 60, col: '#000000' };
+DB.getPref('blurLast').then(v => { if (v) blurLast = { ...blurLast, ...v }; }).catch(() => {});
+let selBlur = null, bgst = null;
+const blurList = () => (state && state.blurs) || [];
+const selectedBlur = () => blurList().find(b => b.id === selBlur) || null;
+function rememberBlur(b) { blurLast = { m: b.m, sh: b.sh, str: b.str, col: b.col }; DB.setPref('blurLast', blurLast).catch(() => {}); }
+
+function updateBlurPanel() {
+  if (!state) return;
+  if (selBlur && !selectedBlur()) selBlur = null;
+  const b = selectedBlur(), cur = b || blurLast, n = blurList().length;
+  $$('#blurMode [data-bm]').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.bm === cur.m)));
+  $$('#blurShape [data-bs]').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.bs === cur.sh)));
+  $('#blurStr').value = cur.str; $('#blurStrOut').textContent = cur.str;
+  $('#blurStrRow').hidden = cur.m === 'solid';
+  $('#blurColRow').hidden = cur.m !== 'solid';
+  $('#blurCol').value = cur.col || '#000000';
+  $('#btnBlurDel').disabled = !b;
+  $('#btnBlurClear').disabled = !n;
+  $('#blurHint').textContent = !img.src ? 'פתחו תמונה כדי לסמן אזורים להסתרה.'
+    : !n ? 'גררו על התמונה כדי לסמן אזור להסתרה, למשל פנים, שלט או מסמך.'
+    : b ? 'גררו את האזור כדי להזיז אותו. הריבוע בפינה משנה גודל, ו-× מוחק. גרירה מחוץ לאזורים מסמנת אזור חדש.'
+    : 'הקישו על אזור כדי לבחור אותו, או גררו כדי לסמן אזור חדש.';
+  $('#blurScope').textContent = b ? 'השינויים חלים על האזור שנבחר, ונשמרים גם לאזור הבא.' : 'ההגדרות יחולו על האזור הבא שתסמנו.';
+}
+
+function updateBlurOverlay() {
+  const show = !!img.src && currentTab === 'blur' && !showingOriginal;
+  blurLayer.hidden = !show;
+  if (!show) return;
+  const { sc, left, top, region } = viewInfo;
+  const html = blurList().map(b => {
+    const st = `left:${left + (b.x - region.x) * sc}px;top:${top + (b.y - region.y) * sc}px;width:${b.w * sc}px;height:${b.h * sc}px`;
+    const sel = b.id === selBlur;
+    return `<div class="bz${b.sh === 'ell' ? ' ell' : ''}${sel ? ' sel' : ''}" data-bid="${b.id}" style="${st}">` +
+      (sel ? `<div class="bh scl" data-bh="scl"></div><button class="bh del" data-bh="del" aria-label="מחיקת האזור"><span>×</span></button>` : '') + '</div>';
+  }).join('');
+  if (blurLayer.innerHTML !== html) blurLayer.innerHTML = html;
+}
+
+function frameClamp(p) { const [FW, FH] = frameDims(state); return { x: clamp(p.x, 0, FW), y: clamp(p.y, 0, FH) }; }
+blurLayer.addEventListener('pointerdown', e => {
+  if (!state || bgst || e.button > 0) return;
+  e.preventDefault();
+  try { blurLayer.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
+  const h = e.target.closest('[data-bh]'), z = e.target.closest('[data-bid]');
+  const p = frameClamp(toFrame(e.clientX, e.clientY));
+  let mode = 'draw';
+  if (h) mode = h.dataset.bh === 'del' ? 'del' : 'scale';
+  else if (z) { mode = 'move'; if (selBlur !== z.dataset.bid) { selBlur = z.dataset.bid; updateBlurPanel(); updateBlurOverlay(); } }
+  const b = selectedBlur();
+  bgst = { id: e.pointerId, mode, p0: p, b0: b ? { ...b } : null, snap: clone(state), sx: e.clientX, sy: e.clientY, moved: false, nid: null };
+});
+blurLayer.addEventListener('pointermove', e => {
+  if (!bgst || e.pointerId !== bgst.id) return;
+  if (!bgst.moved && Math.hypot(e.clientX - bgst.sx, e.clientY - bgst.sy) < 4) return;
+  bgst.moved = true;
+  const p = frameClamp(toFrame(e.clientX, e.clientY)), [FW, FH] = frameDims(state), g = bgst;
+  if (g.mode === 'draw') {
+    const r = { x: Math.min(g.p0.x, p.x), y: Math.min(g.p0.y, p.y), w: Math.abs(p.x - g.p0.x), h: Math.abs(p.y - g.p0.y) };
+    if (!g.nid) {
+      g.nid = uid();
+      state.blurs = [...blurList(), { id: g.nid, ...r, m: blurLast.m, sh: blurLast.sh, str: blurLast.str, col: blurLast.col }];
+      selBlur = g.nid;
+    } else Object.assign(state.blurs.find(b => b.id === g.nid), r);
+  } else if (g.mode === 'move' && g.b0) {
+    const b = selectedBlur();
+    b.x = clamp(g.b0.x + p.x - g.p0.x, -g.b0.w / 2, FW - g.b0.w / 2);
+    b.y = clamp(g.b0.y + p.y - g.p0.y, -g.b0.h / 2, FH - g.b0.h / 2);
+  } else if (g.mode === 'scale' && g.b0) {
+    const b = selectedBlur(), minS = 12 / viewInfo.sc;
+    b.w = Math.max(minS, g.b0.w + p.x - g.p0.x);
+    b.h = Math.max(minS, g.b0.h + p.y - g.p0.y);
+  }
+  scheduleRender();
+});
+function blurUp(e) {
+  if (!bgst || e.pointerId !== bgst.id) return;
+  const g = bgst; bgst = null;
+  if (g.mode === 'del') { if (!g.moved && e.type === 'pointerup') deleteBlur(); return; }
+  if (!g.moved) {
+    if (g.mode === 'draw' && selBlur) { selBlur = null; updateBlurPanel(); updateBlurOverlay(); }
+    return;
+  }
+  if (g.mode === 'draw') {
+    const b = state.blurs.find(x => x.id === g.nid);
+    if (!b || b.w * viewInfo.sc < 10 || b.h * viewInfo.sc < 10) { state = g.snap; selBlur = null; onChange(); return; }
+  }
+  commit(g.snap);
+}
+blurLayer.addEventListener('pointerup', blurUp);
+blurLayer.addEventListener('pointercancel', blurUp);
+
+function deleteBlur() {
+  const b = selectedBlur(); if (!b) return;
+  apply(s => { s.blurs = s.blurs.filter(x => x.id !== b.id); });
+  selBlur = null; onChange();
+}
+function setBlurProp(k, v) {
+  blurLast = { ...blurLast, [k]: v };
+  const b = selectedBlur();
+  if (b) { apply(s => { s.blurs.find(x => x.id === b.id)[k] = v; }); rememberBlur(selectedBlur()); }
+  else { DB.setPref('blurLast', blurLast).catch(() => {}); updateBlurPanel(); }
+}
+$('#blurMode').addEventListener('click', e => { const x = e.target.closest('[data-bm]'); if (x) setBlurProp('m', x.dataset.bm); });
+$('#blurShape').addEventListener('click', e => { const x = e.target.closest('[data-bs]'); if (x) setBlurProp('sh', x.dataset.bs); });
+(function () {
+  let snap = null;
+  const live = (el, k, out) => {
+    el.addEventListener('input', () => {
+      const v = k === 'col' ? el.value : +el.value;
+      blurLast = { ...blurLast, [k]: v };
+      if (out) $(out).textContent = v;
+      const b = selectedBlur();
+      if (b) { if (!snap) snap = clone(state); b[k] = v; scheduleRender(); }
+    });
+    el.addEventListener('change', () => {
+      if (snap) { const s0 = snap; snap = null; commit(s0); rememberBlur(selectedBlur()); }
+      else DB.setPref('blurLast', blurLast).catch(() => {});
+    });
+  };
+  live($('#blurStr'), 'str', '#blurStrOut');
+  live($('#blurCol'), 'col');
+})();
+$('#btnBlurDel').addEventListener('click', deleteBlur);
+$('#btnBlurClear').addEventListener('click', () => {
+  if (!blurList().length) return;
+  apply(s => { s.blurs = []; }); selBlur = null; onChange();
+  toast('כל האזורים נמחקו. אפשר לבטל עם Ctrl+Z.');
+});
+
+/* =========================================================
+   Copy the edited image to the clipboard (always PNG: the only image type clipboards accept everywhere)
+   ========================================================= */
+const CLIP_OK = !!(navigator.clipboard && navigator.clipboard.write && window.ClipboardItem);
+async function buildPngForClipboard() {
+  const { tw, th } = targetDims();
+  await nextFrame();
+  const cv = renderOutput(tw, th, null);
+  try { return await toBlob(cv, 'image/png'); } finally { freeCanvas(cv); }
+}
+async function copyToClipboard() {
+  if (!img.src || !state) return;
+  if (!CLIP_OK) { toast(MSG.copyFail, 'err'); return; }
+  setBusy(true);
+  try {
+    // Pass a promise (not a ready blob) so Safari keeps the user gesture while the image is encoded
+    await navigator.clipboard.write([new ClipboardItem({ 'image/png': buildPngForClipboard() })]);
+    dirty = false;
+    warnIfLimited();
+    toast(MSG.copied, 'info', 4000);
+  } catch (e) {
+    toast(e && e.code === 'memory' ? MSG.memory : MSG.copyFail, 'err');
+  } finally { setBusy(false); }
+}
+$('#btnCopy').addEventListener('click', copyToClipboard);
+
+/* =========================================================
+   Export
+   ========================================================= */
+const WEBP_OK = (() => { try { return mkCanvas(1, 1).toDataURL('image/webp').startsWith('data:image/webp'); } catch (e) { return false; } })();
+const MIME = { jpeg: 'image/jpeg', png: 'image/png', webp: 'image/webp' };
+const EXT = { jpeg: 'jpg', png: 'png', webp: 'webp' };
+let encCache = null, encTimer = null, encSeq = 0;
+
+
+/* ---------- Export presets ---------- */
+const PRESETS = [
+  { id: 'wa',   label: 'וואטסאפ',  fmt: 'jpeg', q: 85, L: 1600, note: 'JPG 85%, 1600px בצלע הארוכה. איזון טוב בין איכות לגודל לשליחה בצ׳אט.' },
+  { id: 'fb',   label: 'פייסבוק',  fmt: 'jpeg', q: 90, L: 2048, note: 'JPG 90%, 2048px בצלע הארוכה.' },
+  { id: 'li',   label: 'לינקדאין', fmt: 'jpeg', q: 90, L: 1200, note: 'JPG 90%, 1200px בצלע הארוכה.' },
+  { id: 'ig',   label: 'אינסטגרם', fmt: 'jpeg', q: 90, L: 1080, note: 'JPG 90%, 1080px בצלע הארוכה. מומלץ לחתוך קודם ביחס 4:5 או 1:1.' },
+  { id: 'mail', label: 'מייל',     fmt: 'jpeg', q: 80, L: 1600, note: 'JPG 80%, 1600px. קובץ קטן שנוח לצרף.' },
+  { id: '1mb',  label: 'עד 1MB',   fmt: 'jpeg', target: 1048576, note: 'JPG באיכות הגבוהה ביותר שנכנסת ב-1MB, מחושב אוטומטית.' }
+];
+function setRes(L) {
+  if (!L) { exp.res = 'orig'; return; }
+  if (['2048', '1600', '1080'].includes(String(L))) exp.res = String(L);
+  else { exp.res = 'custom'; exp.custom = String(L); }
+}
+function applyPreset(id) {
+  const p = PRESETS.find(x => x.id === id); if (!p) return;
+  exp.preset = id; exp.fmt = p.fmt;
+  if (p.target) { exp.target = p.target; exp.res = 'orig'; exp.fitBase = { res: 'orig', custom: exp.custom }; }
+  else { exp.target = 0; exp.q = p.q; setRes(p.L); }
+  refreshExportUI();
+}
+function clearPreset() { exp.preset = null; exp.target = 0; }
+(function buildPresets() {
+  $('#presetChips').innerHTML = PRESETS.map(p => `<button class="chip" data-preset="${p.id}">${p.label}</button>`).join('');
+  $('#presetChips').addEventListener('click', e => { const b = e.target.closest('[data-preset]'); if (b) applyPreset(b.dataset.preset); });
+})();
+
+/* Find the highest JPG quality (and, if needed, a smaller size) that fits the target */
+async function fitToTarget() {
+  const target = exp.target;
+  if (exp.fitBase) { exp.res = exp.fitBase.res; exp.custom = exp.fitBase.custom; }
+  let { tw, th } = targetDims();
+  const bg = exp.bg;
+  for (let round = 0; round < 6; round++) {
+    await nextFrame();
+    const cv = renderOutput(tw, th, bg);
+    try {
+      let lo = 40, hi = 95, best = null, smallest = null;
+      const top = await toBlob(cv, 'image/jpeg', hi / 100);
+      if (top.size <= target) best = { q: hi, blob: top };
+      else {
+        for (let i = 0; i < 6 && hi - lo > 1; i++) {
+          const mid = Math.round((lo + hi) / 2), b = await toBlob(cv, 'image/jpeg', mid / 100);
+          if (b.size <= target) { best = { q: mid, blob: b }; lo = mid; } else { hi = mid; smallest = b; }
+        }
+        if (!best) {
+          const b = await toBlob(cv, 'image/jpeg', 0.40);
+          if (b.size <= target) best = { q: 40, blob: b }; else smallest = b;
+        }
+      }
+      if (best) return { ...best, tw, th };
+      const k = Math.sqrt(target / smallest.size) * 0.92;
+      tw = Math.max(16, Math.floor(tw * k)); th = Math.max(16, Math.floor(th * k));
+    } finally { freeCanvas(cv); }
+  }
+  throw memError();
+}
+async function runFit() {
+  const r = await fitToTarget();
+  exp.q = r.q;
+  const long = Math.max(Math.round(state.crop.w), Math.round(state.crop.h));
+  if (Math.max(r.tw, r.th) < long) { exp.res = 'custom'; exp.custom = String(Math.max(r.tw, r.th)); }
+  const key = exportKey();
+  const t = targetDims();
+  // targetDims may round differently from the fitted size; trust the fitted blob only when the dims match
+  if (t.tw === r.tw && t.th === r.th) encCache = { key, blob: r.blob };
+  return r.blob;
+}
+
+function canShareFiles() {
+  try { return !!(navigator.canShare && navigator.share && navigator.canShare({ files: [new File(['x'], 'x.jpg', { type: 'image/jpeg' })] })); }
+  catch (e) { return false; }
+}
+
+function targetDims() {
+  const cw = Math.round(state.crop.w), ch = Math.round(state.crop.h), long = Math.max(cw, ch);
+  let L = long;
+  if (exp.res === 'custom') { const v = parseInt(exp.custom, 10); if (v >= 16) L = v; }
+  else if (exp.res !== 'orig') L = +exp.res;
+  let tw, th;
+  if (L >= long) { tw = cw; th = ch; }
+  else {
+    const g = gcd(cw, ch), a = cw / g, b = ch / g;
+    if (Math.max(a, b) <= 64) { const m = Math.max(1, Math.floor(L / Math.max(a, b))); tw = a * m; th = b * m; }  // keep exact ratio
+    else { const s = L / long; tw = Math.max(1, Math.round(cw * s)); th = Math.max(1, Math.round(ch * s)); }
+  }
+  let limited = false;
+  if (tw * th > MAX_PIXELS || Math.max(tw, th) > MAX_SIDE) {
+    const s = Math.min(Math.sqrt(MAX_PIXELS / (tw * th)), MAX_SIDE / Math.max(tw, th));
+    tw = Math.max(1, Math.floor(tw * s)); th = Math.max(1, Math.floor(th * s)); limited = true;
+  }
+  return { tw, th, limited, upscaleBlocked: L > long && exp.res === 'custom' };
+}
+
+/* Same pipeline as the view, from the full-resolution original:
+   geometry → resize → adjustments → vignette → signatures → background (JPG) */
+function renderOutput(tw, th, bg) {
+  const s = state, c = s.crop;
+  const out = tw / c.w;
+  let r = out;
+  while (r * 2 <= 1 && c.w * c.h * (r * 2) * (r * 2) <= WORK_PIXELS) r *= 2;
+  const iw = Math.max(1, Math.round(c.w * r)), ih = Math.max(1, Math.round(c.h * r));
+  const cv = mkCanvas(iw, ih), x = ctx2d(cv);
+  const kx = iw / c.w, ky = ih / c.h;
+  x.setTransform(kx, 0, 0, ky, -c.x * kx, -c.y * ky);
+  drawTransformed(x, img.src, s);
+  let fin = cv;
+  if (iw !== tw || ih !== th) { fin = resample(cv, iw, ih, tw, th); freeCanvas(cv); }
+  adjustCanvas(fin, s.adj);
+  const fx = tw / c.w, fy = th / c.h;
+  applyBlurs(fin, s, fx, c.x, c.y);
+  const f = ctx2d(fin);
+  f.setTransform(fx, 0, 0, fy, -c.x * fx, -c.y * fy);
+  drawVignette(f, s);
+  if (s.sigs.length) drawSigs(f, s, fx);
+  if (bg) {
+    f.setTransform(1, 0, 0, 1, 0, 0);
+    f.globalCompositeOperation = 'destination-over';
+    f.fillStyle = bg; f.fillRect(0, 0, tw, th);
+    f.globalCompositeOperation = 'source-over';
+  }
+  return fin;
+}
+
+function toBlob(cv, mime, q) {
+  return new Promise((res, rej) => {
+    try { cv.toBlob(b => (b && b.size ? res(b) : rej(memError())), mime, q); }
+    catch (e) { rej(memError()); }
+  });
+}
+
+function exportKey() {
+  return JSON.stringify([img.id, state, exp.fmt, exp.fmt === 'png' ? 0 : exp.q, targetDims(), exp.fmt === 'jpeg' ? exp.bg : 0, exp.target]);
+}
+async function buildBlob() {
+  const { tw, th } = targetDims();
+  await nextFrame();
+  const cv = renderOutput(tw, th, exp.fmt === 'jpeg' ? exp.bg : null);
+  try { return await toBlob(cv, MIME[exp.fmt], exp.q / 100); }
+  finally { freeCanvas(cv); }
+}
+let fitKey = null;   // state key for which the last fit was done
+const fitStateKey = () => JSON.stringify([img.id, state, exp.bg, exp.target, exp.fitBase]);
+async function getBlob() {
+  if (exp.target && fitKey !== fitStateKey()) { const b = await runFit(); fitKey = fitStateKey(); refreshExportUI(); return b; }
+  const key = exportKey();
+  if (encCache && encCache.key === key) return encCache.blob;
+  const blob = await buildBlob();
+  encCache = { key, blob };
+  return blob;
+}
+function scheduleEncode() {
+  clearTimeout(encTimer);
+  if (currentTab !== 'export' || !img.src) return;
+  const tgt = exp.target ? ` (יעד: עד ${fmtBytes(exp.target)})` : '';
+  if ((!exp.target || fitKey === fitStateKey()) && encCache && encCache.key === exportKey()) { $('#outSize').textContent = fmtBytes(encCache.blob.size) + tgt; return; }
+  $('#outSize').textContent = exp.target ? 'מחשב איכות מתאימה…' : 'מחשב…';
+  encTimer = setTimeout(async () => {
+    const seq = ++encSeq;
+    if (exp.target && fitKey !== fitStateKey()) {
+      try {
+        const b = await runFit(); if (seq !== encSeq) return;
+        fitKey = fitStateKey();
+        refreshExportUI();
+        $('#outSize').textContent = fmtBytes(b.size) + tgt;
+      } catch (e) { if (seq === encSeq) { $('#outSize').textContent = '—'; toast(MSG.memory, 'err'); } }
+      return;
+    }
+    try {
+      const key = exportKey(), blob = await buildBlob();
+      if (seq !== encSeq) return;
+      encCache = { key, blob };
+      $('#outSize').textContent = fmtBytes(blob.size);
+    } catch (e) {
+      if (seq === encSeq) { $('#outSize').textContent = '—'; toast(MSG.memory, 'err'); }
+    }
+  }, 350);
+}
+
+function refreshExportUI() {
+  if (!state) return;
+  $$('#presetChips [data-preset]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.preset === exp.preset)));
+  const pp = PRESETS.find(x => x.id === exp.preset);
+  $('#presetNote').textContent = pp ? pp.note : 'בחירת יעד קובעת פורמט, איכות ורזולוציה. אפשר לשנות כל הגדרה אחר כך.';
+  $('#webpChip').hidden = !WEBP_OK;
+  $$('#fmtChips [data-fmt]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.fmt === exp.fmt)));
+  $('#qRow').hidden = exp.fmt === 'png';
+  $('#pngNote').hidden = exp.fmt !== 'png';
+  $('#bgRow').hidden = exp.fmt !== 'jpeg';
+  $('#quality').value = exp.q; $('#qOut').textContent = exp.q + '%';
+  $('#bgWhite').setAttribute('aria-pressed', String(exp.bg.toLowerCase() === '#ffffff'));
+  $('#bgColor').value = exp.bg;
+  const cw = Math.round(state.crop.w), ch = Math.round(state.crop.h), long = Math.max(cw, ch);
+  $$('#resChips [data-res]').forEach(b => {
+    const v = b.dataset.res;
+    if (v === 'orig') b.innerHTML = `מקורית <span class="ltr">(${cw}×${ch})</span>`;
+    const n = +v;
+    b.disabled = !!n && n >= long;
+    if (b.disabled && exp.res === v) exp.res = 'orig';
+  });
+  $$('#resChips [data-res]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.res === exp.res)));
+  $('#resCustomRow').hidden = exp.res !== 'custom';
+  $('#resCustom').value = exp.custom;
+  const t = targetDims();
+  $('#outDims').textContent = `${t.tw} × ${t.th} px`;
+  const notes = [];
+  if (t.limited) notes.push(`הרזולוציה הוקטנה ל-${t.tw} × ${t.th} px בגלל מגבלת הזיכרון של הדפדפן.`);
+  if (t.upscaleBlocked) notes.push('התמונה לא מוגדלת מעבר לגודל החיתוך.');
+  $('#limitNote').hidden = !notes.length;
+  $('#limitNote').textContent = notes.join(' ');
+  $('#fname').value = exp.name;
+  $('#fext').textContent = '.' + EXT[exp.fmt];
+  $('#btnShare').hidden = !canShareFiles();
+  $('#copyRow').hidden = !CLIP_OK;
+  scheduleEncode();
+}
+
+$('#fmtChips').addEventListener('click', e => { const b = e.target.closest('[data-fmt]'); if (b) { clearPreset(); exp.fmt = b.dataset.fmt; refreshExportUI(); } });
+$('#quality').addEventListener('input', e => { if (exp.preset) { clearPreset(); $$('#presetChips [data-preset]').forEach(b => b.setAttribute('aria-pressed', 'false')); $('#presetNote').textContent = 'הגדרות ידניות.'; } exp.q = +e.target.value; $('#qOut').textContent = exp.q + '%'; scheduleEncode(); });
+$('#resChips').addEventListener('click', e => {
+  const b = e.target.closest('[data-res]'); if (!b || b.disabled) return;
+  clearPreset(); exp.res = b.dataset.res; refreshExportUI();
+  if (exp.res === 'custom') $('#resCustom').focus();
+});
+$('#resCustom').addEventListener('input', e => { clearPreset(); exp.custom = e.target.value; refreshExportUI(); });
+$('#bgWhite').addEventListener('click', () => { exp.bg = '#ffffff'; refreshExportUI(); });
+$('#bgColor').addEventListener('input', e => { exp.bg = e.target.value; refreshExportUI(); });
+$('#fname').addEventListener('input', e => { exp.name = e.target.value; });
+
+function fileName() {
+  const base = (exp.name || '').trim().replace(/[\\/:*?"<>|]+/g, '-').replace(/\.(jpe?g|png|webp)$/i, '') || defaultName();
+  return base + '.' + EXT[exp.fmt];
+}
+function download(blob, name) {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = name; a.rel = 'noopener';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 60000);
+}
+function warnIfLimited() { const t = targetDims(); if (t.limited) toast(`הרזולוציה הוקטנה ל-${t.tw} × ${t.th} px בגלל מגבלת הדפדפן.`); }
+
+$('#btnDownload').addEventListener('click', async () => {
+  if (!img.src) return;
+  setBusy(true);
+  try {
+    const blob = await getBlob();
+    download(blob, fileName());
+    dirty = false; warnIfLimited(); toast(MSG.saved);
+  } catch (e) { toast(MSG.memory, 'err'); }
+  finally { setBusy(false); }
+});
+
+$('#btnShare').addEventListener('click', async () => {
+  if (!img.src) return;
+  let blob = encCache && encCache.key === exportKey() ? encCache.blob : null;
+  if (!blob) {
+    setBusy(true);
+    try { blob = await getBlob(); } catch (e) { setBusy(false); toast(MSG.memory, 'err'); return; }
+    setBusy(false);
+  }
+  const name = fileName();
+  const file = new File([blob], name, { type: blob.type });
+  try {
+    await navigator.share({ files: [file] });
+    dirty = false; toast(MSG.shared);
+  } catch (e) {
+    if (e && e.name === 'AbortError') return;
+    if (e && e.name === 'NotAllowedError') { toast(MSG.shareAgain); return; }  // user activation expired while encoding
+    download(blob, name); dirty = false; toast(MSG.shareFail);
+  }
+});
+
+/* =========================================================
+   Shell: tabs, sheet, header, toasts
+   ========================================================= */
+const TITLES = { open: 'פתיחה', crop: 'חיתוך וסיבוב', adjust: 'כוונון', text: 'טקסט', blur: 'הסתרת אזורים', sign: 'חתימות ושכבות', export: 'יצוא' };
+const isDesktop = () => window.matchMedia('(min-width:900px)').matches;
+
+function setTab(t) {
+  const btn = $(`.tab[data-tab="${t}"]`);
+  if (!btn || btn.disabled) return;
+  if (t === currentTab) { if (!isDesktop()) sheet.classList.toggle('collapsed'); return; }
+  currentTab = t;
+  if (t === 'crop') cropEditing = true;
+  sheet.classList.remove('collapsed');
+  $$('.tab').forEach(b => b.setAttribute('aria-selected', String(b.dataset.tab === t)));
+  $$('[data-panel]').forEach(p => { p.hidden = p.dataset.panel !== t; });
+  $('#sheetTitle').textContent = TITLES[t];
+  $('.sheet-body').scrollTop = 0;
+  updateCropUI();
+  if (t === 'export') refreshExportUI();
+  if (t === 'sign') updateSigPanel();
+  if (t === 'text') updateTextPanel();
+  if (t === 'blur') updateBlurPanel();
+  if (txtSnap) { const s0 = txtSnap; txtSnap = null; commit(s0); }
+  render();
+}
+$$('.tab').forEach(b => b.addEventListener('click', () => setTab(b.dataset.tab)));
+$('#sheetHead').addEventListener('click', () => { if (!isDesktop()) sheet.classList.toggle('collapsed'); });
+
+function updateHistoryUI() {
+  $('#btnUndo').disabled = !past.length;
+  $('#btnRedo').disabled = !future.length;
+  $('#btnCompare').disabled = !img.src;
+  $('#btnReset').disabled = !img.src || same(state, initialState());
+}
+$('#btnUndo').addEventListener('click', undo);
+$('#btnRedo').addEventListener('click', redo);
+
+/* Back to original: confirm first */
+const confirmDlg = $('#confirmDlg');
+$('#btnReset').addEventListener('click', () => {
+  if (!state) return;
+  if (confirmDlg.showModal) { confirmDlg.showModal(); $('#cdCancel').focus(); }
+  else if (confirm('לחזור למקור? כל העריכות יבוטלו.')) doReset();
+});
+function doReset() {
+  customOpen = false; cropEditing = true;
+  apply(s => Object.assign(s, initialState()));
+  toast(MSG.reset);
+}
+$('#cdOk').addEventListener('click', () => { confirmDlg.close(); doReset(); });
+$('#cdCancel').addEventListener('click', () => confirmDlg.close());
+confirmDlg.addEventListener('click', e => { if (e.target === confirmDlg) confirmDlg.close(); });
+
+/* Before / after: press and hold */
+const cmp = $('#btnCompare');
+function showOrig(on) {
+  if (!img.src || showingOriginal === on) return;
+  showingOriginal = on;
+  cmp.classList.toggle('on', on);
+  $('#origBadge').hidden = !on;
+  render();
+}
+cmp.addEventListener('pointerdown', e => { e.preventDefault(); try { cmp.setPointerCapture(e.pointerId); } catch (err) {} showOrig(true); });
+['pointerup', 'pointercancel', 'lostpointercapture'].forEach(ev => cmp.addEventListener(ev, () => showOrig(false)));
+cmp.addEventListener('contextmenu', e => e.preventDefault());
+cmp.addEventListener('keydown', e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); showOrig(true); } });
+cmp.addEventListener('keyup', e => { if (e.key === ' ' || e.key === 'Enter') showOrig(false); });
+cmp.addEventListener('blur', () => showOrig(false));
+
+let toastTimer = null;
+function toast(msg, kind = 'info', ms) {
+  const t = $('#toast');
+  t.textContent = msg;
+  t.className = 'show' + (kind === 'err' ? ' err' : '');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { t.className = ''; }, ms || (kind === 'err' ? 6000 : 3000));
+}
+function setBusy(on) { $('#busy').hidden = !on; }
+
+/* =========================================================
+   Input sources: picker, camera, drag & drop, paste
+   ========================================================= */
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-act]'); if (!b) return;
+  if (b.dataset.act === 'pick') fileInput.click();
+  if (b.dataset.act === 'camera') camInput.click();
+});
+[fileInput, camInput].forEach(inp => inp.addEventListener('change', () => {
+  const f = inp.files && inp.files[0];
+  inp.value = '';
+  loadFile(f);
+}));
+
+let dragDepth = 0;
+const hasFiles = e => e.dataTransfer && Array.from(e.dataTransfer.types || []).includes('Files');
+window.addEventListener('dragenter', e => { if (!hasFiles(e)) return; e.preventDefault(); dragDepth++; $('#dropHint').hidden = false; });
+window.addEventListener('dragover', e => { if (!hasFiles(e)) return; e.preventDefault(); e.dataTransfer.dropEffect = 'copy'; });
+window.addEventListener('dragleave', e => { if (!hasFiles(e)) return; dragDepth = Math.max(0, dragDepth - 1); if (!dragDepth) $('#dropHint').hidden = true; });
+window.addEventListener('drop', e => {
+  if (!hasFiles(e)) return;
+  e.preventDefault(); dragDepth = 0; $('#dropHint').hidden = true;
+  loadFile(e.dataTransfer.files[0]);
+});
+
+document.addEventListener('paste', e => {
+  if (isField(e.target)) return;
+  const items = Array.from((e.clipboardData && e.clipboardData.items) || []);
+  const it = items.find(i => i.kind === 'file' && i.type.startsWith('image/'));
+  if (!it) return;
+  e.preventDefault();
+  const f = it.getAsFile();
+  if (!f) return;
+  if (img.src && state) { addImageLayer(f); return; }
+  loadFile(new File([f], f.name && f.name !== 'image.png' ? f.name : 'pasted.' + (f.type.split('/')[1] || 'png'), { type: f.type }));
+});
+
+/* Keyboard: uses e.code so it works with a Hebrew keyboard layout */
+document.addEventListener('keydown', e => {
+  if (isField(e.target) || $('#help').open || confirmDlg.open) return;
+  if (e.key === 'Enter' && !e.ctrlKey && !e.metaKey && !e.altKey && currentTab === 'crop' && cropEditing && img.src) {
+    e.preventDefault(); applyCrop(); return;
+  }
+  if ((e.key === 'Delete' || e.key === 'Backspace') && currentTab === 'blur' && selBlur) { e.preventDefault(); deleteBlur(); return; }
+  if (!(e.ctrlKey || e.metaKey) || e.altKey) return;
+  if (e.code === 'KeyC' && !e.shiftKey && img.src) {
+    const sel = window.getSelection && String(window.getSelection());
+    if (sel) return;                                  // let normal text copy work
+    e.preventDefault(); copyToClipboard(); return;
+  }
+  if (e.code === 'KeyZ' && !e.shiftKey) { e.preventDefault(); undo(); }
+  else if (e.code === 'KeyY' || (e.code === 'KeyZ' && e.shiftKey)) { e.preventDefault(); redo(); }
+});
+
+window.addEventListener('beforeunload', e => { if (img.src && dirty) { e.preventDefault(); e.returnValue = ''; } });
+
+/* Help */
+const help = $('#help');
+$('#contactName').textContent = CONFIG.contactName;
+$('#contactMail').textContent = CONFIG.contactEmail;
+$('#contactMail').href = 'mailto:' + CONFIG.contactEmail + '?subject=' + encodeURIComponent('OBN-Shop');
+$('#verNote').textContent = CONFIG.version;
+$('#btnHelp').addEventListener('click', () => { if (help.showModal) help.showModal(); else help.setAttribute('open', ''); });
+$('#helpClose').addEventListener('click', () => help.close());
+help.addEventListener('click', e => { if (e.target === help) help.close(); });
+
+/* Re-render on layout changes */
+if (window.ResizeObserver) new ResizeObserver(() => render()).observe(stage);
+else window.addEventListener('resize', render);
+
+loadLibrary();
+
+})();
+</script>
+</body>
+</html>
