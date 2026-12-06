@@ -55,7 +55,6 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stro
   .tabs{order:0;flex-direction:column;width:88px;min-height:0;overflow-y:auto;overflow-x:hidden;border-top:0;border-inline-end:1px solid var(--line);padding:8px 0;gap:4px}
   .tab{flex:none;min-height:74px}
 }
-/* short screens (small laptops, zoomed browsers, phones in landscape): compact side bar */
 @media (min-width:900px) and (max-height:760px){
   .tabs{padding:4px 0;gap:0}
   .tab{min-height:56px;font-size:11px;gap:1px}
@@ -226,6 +225,43 @@ textarea{font:inherit;color:inherit;width:100%;min-height:64px;border:1px solid 
 #toast.err{background:var(--danger)}
 @media (min-width:900px){#toast{bottom:24px}}
 
+/* ---------- Mobile: image always full size, quick bar + overlay sheet ---------- */
+.quick{display:none}
+.sheet-x{display:none}
+#swipeTag{position:absolute;top:12px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.72);color:#fff;font-weight:600;font-size:15px;padding:6px 14px;border-radius:10px;pointer-events:none;z-index:4;white-space:nowrap}
+@media (max-width:899px){
+  .top{padding-top:max(2px,env(safe-area-inset-top));padding-bottom:2px}
+  .brand{font-size:16px}
+  .main{position:relative}
+  .sheet{position:absolute;left:0;right:0;bottom:var(--dock,120px);z-index:20;max-height:62%;margin-top:0;box-shadow:0 -8px 28px rgba(0,0,0,.4)}
+  .sheet.collapsed{display:none}
+  .sheet-head{position:relative;cursor:pointer;padding-top:8px;touch-action:none}
+  .sheet-x{display:grid;position:absolute;top:2px;inset-inline-end:4px}
+  #toast{bottom:calc(var(--dock,86px) + 10px)}
+  .quick{order:2;flex:none;display:flex;flex-direction:column;background:#16181c;color:#e8eaee;border-top:1px solid #2a2d33}
+  .quick[hidden]{display:none!important}
+  .q-row{display:flex;align-items:center;gap:6px;padding:6px 6px}
+  .q-row+.q-row{padding-top:0}
+  .q-scroll{flex:1;min-width:0;display:flex;gap:6px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;align-items:center;padding:0 2px}
+  .q-scroll::-webkit-scrollbar{display:none}
+  .q-fixed{flex:none;display:flex;gap:6px;align-items:center}
+  .qb{flex:none;min-height:40px;min-width:44px;padding:0 12px;border-radius:999px;border:1px solid #3a3e46;background:#22252b;color:#e8eaee;font-size:14px;display:inline-flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap}
+  .qb svg.i{width:20px;height:20px}
+  .qb[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+  .qb.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+  .qb:disabled{opacity:.35}
+  .qb.icon{padding:0;width:44px}
+  .qb.qsw{width:34px;min-width:34px;height:34px;min-height:34px;padding:0;border:2px solid #fff;box-shadow:0 0 0 1px #000}
+  .qb.qsw[aria-pressed="true"]{box-shadow:0 0 0 3px var(--accent)}
+  .qb.thumb{padding:2px;width:66px;height:44px;border-radius:10px;background-color:#fff;background-image:var(--checker);background-size:10px 10px}
+  .qb.thumb img{max-width:100%;max-height:100%;object-fit:contain}
+  .q-more{font-size:22px;line-height:1;letter-spacing:1px}
+  .q-label{flex:none;min-width:104px;font-size:13px;white-space:nowrap}
+  .q-hint{flex:1;font-size:13px;color:#b5bac3}
+  .q-info{flex:1;min-width:0;font-size:12px;color:#b5bac3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;direction:ltr;text-align:right}
+  .q-row input[type=range]{flex:1;min-width:0;height:36px}
+}
+
 .touch-only{display:none!important}
 @media (pointer:coarse){.touch-only{display:inline-flex!important}.desk-only{display:none!important}}
 
@@ -273,7 +309,7 @@ kbd{font-family:ui-monospace,Consolas,monospace;font-size:12px;background:#f1f2f
     </nav>
 
     <aside class="sheet" id="sheet">
-      <div class="sheet-head" id="sheetHead"><span class="grab" aria-hidden="true"></span><h2 id="sheetTitle">פתיחה</h2></div>
+      <div class="sheet-head" id="sheetHead"><span class="grab" aria-hidden="true"></span><h2 id="sheetTitle">פתיחה</h2><button class="ibtn sheet-x" id="sheetClose" aria-label="סגירת ההגדרות"><i data-icon="close"></i></button></div>
       <div class="sheet-body">
 
         <!-- ===== Tab 1: Open ===== -->
@@ -597,7 +633,10 @@ kbd{font-family:ui-monospace,Consolas,monospace;font-size:12px;background:#f1f2f
       </div>
     </aside>
 
+    <div class="quick" id="quick" role="toolbar" aria-label="כלים מהירים"></div>
+
     <section class="stage" id="stage" aria-label="אזור התמונה">
+      <div id="swipeTag" hidden></div>
       <canvas id="view" hidden></canvas>
       <div id="cropLayer" hidden>
         <div id="maskWrap"><div id="maskHole"></div></div>
@@ -672,10 +711,17 @@ kbd{font-family:ui-monospace,Consolas,monospace;font-size:12px;background:#f1f2f
       <li><b>כוונון:</b> בהירות, ניגודיות, רוויה וחום צבע, עם איפוס לכל מחוון.</li>
       <li><b>וינייט:</b> הכהיה (או הבהרה, בלבן) הדרגתית של שולי התמונה. קובעים עוצמה וריכוך (כמה רכה ההדרגה), וגוררים על התמונה כדי להזיז את המרכז. "איפוס למרכז" מחזיר אותו לאמצע.</li>
       <li><b>הסתרה:</b> מסמנים בגרירה על התמונה אזור להסתרה (פנים, שלט, מסמך), ובוחרים טשטוש, פיקסלים או כיסוי מלא, במלבן או באליפסה. אפשר לסמן כמה אזורים, להזיז אותם, לשנות גודל בריבוע שבפינה ולמחוק ב-×. האזור נשאר צמוד לתמונה גם אם משנים את החיתוך או מסובבים.</li>
-      <li><b>טקסט:</b> "הוספת טקסט", מקלידים, ובוחרים גופן, צבע, קו מתאר, צל ורקע. גוררים את הטקסט על התמונה, משנים גודל בריבוע שבפינה ומסובבים בעיגול שמעל. הקשה כפולה על טקסט מעבירה לעריכת המילים. העיצוב האחרון נשמר לטקסט הבא.</li>
+        <li><b>טקסט:</b> "הוספת טקסט", מקלידים, ובוחרים גופן, צבע, קו מתאר, צל ורקע. גוררים את הטקסט על התמונה, משנים גודל בריבוע שבפינה ומסובבים בעיגול שמעל. הקשה כפולה על טקסט מעבירה לעריכת המילים. העיצוב האחרון נשמר לטקסט הבא.</li>
         <li><b>חתימות:</b> מעלים פעם אחת קובץ <span class="ltr">PNG</span> שקוף, והוא נשמר בספרייה. לוחצים "הוספה" כדי להציב אותו על התמונה.</li>
       <li><b>יצוא:</b> אפשר לבחור "יעד מהיר" (וואטסאפ, פייסבוק, לינקדאין, אינסטגרם, מייל, עד 1MB) שקובע את כל ההגדרות בלחיצה, או לבחור פורמט, איכות ורזולוציה ידנית, ואז "שיתוף" (בטלפון), "הורדה" או "העתקה ללוח" (<kbd>Ctrl+C</kbd>) כדי להדביק ישירות בוואטסאפ, במייל או ב-Teams. הגודל המשוער מתעדכן לפי ההגדרות.</li>
     </ol>
+
+    <h3>בטלפון</h3>
+    <ul>
+      <li>התמונה תמיד בגודל מלא. מתחתיה יש <b>סרגל מהיר</b> עם הפעולות הנפוצות של הלשונית הפעילה.</li>
+      <li>כפתור <b>⋯</b> פותח את כל ההגדרות בחלון מעל התמונה. נגיעה בתמונה, החלקה למטה או × סוגרות אותו. גם הקשה נוספת על הלשונית הפעילה פותחת וסוגרת אותו.</li>
+      <li><b>כוונון בהחלקה:</b> בלשונית כוונון, החלקה <b>אופקית</b> על התמונה משנה את הערך (ימינה מגביר), והחלקה <b>אנכית</b> מחליפה את הפרמטר. כדי להזיז את מרכז הווינייט, בחרו "מרכז וינייט" וגררו על התמונה.</li>
+    </ul>
 
     <h3>עבודה עם חתימות</h3>
     <ul>
@@ -732,8 +778,8 @@ kbd{font-family:ui-monospace,Consolas,monospace;font-size:12px;background:#f1f2f
    ========================================================= */
 const CONFIG = {
   contactName: 'אופיר בן נתן',
-  contactEmail: 'ofirbn@mail.com',
-  version: 'OBN-Shop 0.6'
+  contactEmail: 'ofirb@jdc.org',
+  version: 'OBN-Shop 0.7'
 };
 
 /* =========================================================
@@ -864,6 +910,7 @@ const angleInput = $('#angle');
 const img = { id: 0, src: null, url: null, W: 0, H: 0, preview: null, pk: 1, name: '', size: 0, fmt: '' };
 let state = null, past = [], future = [], dirty = false;
 let currentTab = 'open', showingOriginal = false, customOpen = false, customMode = 'ratio';
+let qAdj = 'b';   // mobile: adjustment selected in the quick bar
 let cropEditing = true;   // UI only: crop tab shows the full frame with the crop box, or the applied result
 let viewInfo = { sc: 1, left: 0, top: 0, w: 0, h: 0, region: { x: 0, y: 0, w: 1, h: 1 } };
 let selSig = null;
@@ -904,6 +951,7 @@ function onChange() {
   updateTextPanel();
   updateBlurPanel();
   render();
+  updateQuick();
   if (currentTab === 'export') refreshExportUI();
 }
 
@@ -1043,14 +1091,12 @@ function applyBlurs(cv, s, k, ox, oy) {
       ctx.fillStyle = b.col || '#000000';
       ctx.fillRect(x0, y0, w, h);
     } else {
-      // work on the region plus a margin, clamped to the canvas
       const m = b.m === 'blur' ? Math.min(w, h) * 0.25 : 0;
       const sx = Math.max(0, Math.floor(x0 - m)), sy = Math.max(0, Math.floor(y0 - m));
       const ex = Math.min(cv.width, Math.ceil(x0 + w + m)), ey = Math.min(cv.height, Math.ceil(y0 + h + m));
       const rw = ex - sx, rh = ey - sy;
       if (rw > 0 && rh > 0) {
         const t = b.str / 100;
-        // block size is relative to the region, so view and export look the same at any resolution
         const block = Math.max(2, Math.min(w, h) * (b.m === 'pixel' ? 0.03 + 0.17 * t : 0.02 + 0.10 * t));
         const sw = Math.max(1, Math.round(rw / block)), shh = Math.max(1, Math.round(rh / block));
         const tmp = mkCanvas(sw, shh), tx = tmp.getContext('2d');
@@ -1060,7 +1106,6 @@ function applyBlurs(cv, s, k, ox, oy) {
           ctx.imageSmoothingEnabled = false;
           ctx.drawImage(tmp, 0, 0, sw, shh, sx, sy, rw, rh);
         } else {
-          // two-step upscale gives a smooth blur without ctx.filter (not reliable on Safari)
           const mw = Math.max(1, Math.min(rw, sw * 4)), mh = Math.max(1, Math.min(rh, shh * 4));
           const mid = mkCanvas(mw, mh), mx = mid.getContext('2d');
           mx.imageSmoothingEnabled = true; mx.imageSmoothingQuality = 'high';
@@ -1687,7 +1732,7 @@ function updateAdjUI() {
 
 /* Drag the vignette center on the image */
 function updateVigOverlay() {
-  const show = !!img.src && currentTab === 'adjust' && !showingOriginal && state && state.vig.a > 0;
+  const show = !!img.src && currentTab === 'adjust' && !showingOriginal && state && state.vig.a > 0 && (isDesktop() || qAdj === 'vigC');
   vigLayer.hidden = !show;
   if (!show) return;
   const { sc, left, top, region } = viewInfo, c = state.crop, v = state.vig;
@@ -2189,7 +2234,6 @@ $('#btnAddText').addEventListener('click', () => addText());
 $('#btnTxtDup').addEventListener('click', () => { const L = selectedLayer(); if (isText(L)) addText(L); });
 $('#btnTxtRemove').addEventListener('click', removeSelected);
 
-/* typing: live preview, one undo step per editing session */
 let txtSnap = null;
 txtInput.addEventListener('input', () => {
   const L = selectedLayer(); if (!isText(L)) return;
@@ -2205,7 +2249,6 @@ function selApply(mut) {
   apply(s => mut(s.sigs.find(x => x.id === L.id)));
   rememberText(selectedLayer());
 }
-/* live control bound to the selected text layer */
 function txtLive(el, set) {
   let snap = null;
   el.addEventListener('input', () => {
@@ -2440,7 +2483,7 @@ $('#btnBlurClear').addEventListener('click', () => {
 });
 
 /* =========================================================
-   Copy the edited image to the clipboard (always PNG: the only image type clipboards accept everywhere)
+   Copy the edited image to the clipboard (always PNG)
    ========================================================= */
 const CLIP_OK = !!(navigator.clipboard && navigator.clipboard.write && window.ClipboardItem);
 async function buildPngForClipboard() {
@@ -2454,7 +2497,7 @@ async function copyToClipboard() {
   if (!CLIP_OK) { toast(MSG.copyFail, 'err'); return; }
   setBusy(true);
   try {
-    // Pass a promise (not a ready blob) so Safari keeps the user gesture while the image is encoded
+    // a promise (not a ready blob) keeps the user gesture alive on Safari while the image is encoded
     await navigator.clipboard.write([new ClipboardItem({ 'image/png': buildPngForClipboard() })]);
     dirty = false;
     warnIfLimited();
@@ -2501,7 +2544,6 @@ function clearPreset() { exp.preset = null; exp.target = 0; }
   $('#presetChips').addEventListener('click', e => { const b = e.target.closest('[data-preset]'); if (b) applyPreset(b.dataset.preset); });
 })();
 
-/* Find the highest JPG quality (and, if needed, a smaller size) that fits the target */
 async function fitToTarget() {
   const target = exp.target;
   if (exp.fitBase) { exp.res = exp.fitBase.res; exp.custom = exp.fitBase.custom; }
@@ -2538,7 +2580,6 @@ async function runFit() {
   if (Math.max(r.tw, r.th) < long) { exp.res = 'custom'; exp.custom = String(Math.max(r.tw, r.th)); }
   const key = exportKey();
   const t = targetDims();
-  // targetDims may round differently from the fitted size; trust the fitted blob only when the dims match
   if (t.tw === r.tw && t.th === r.th) encCache = { key, blob: r.blob };
   return r.blob;
 }
@@ -2615,7 +2656,7 @@ async function buildBlob() {
   try { return await toBlob(cv, MIME[exp.fmt], exp.q / 100); }
   finally { freeCanvas(cv); }
 }
-let fitKey = null;   // state key for which the last fit was done
+let fitKey = null;
 const fitStateKey = () => JSON.stringify([img.id, state, exp.bg, exp.target, exp.fitBase]);
 async function getBlob() {
   if (exp.target && fitKey !== fitStateKey()) { const b = await runFit(); fitKey = fitStateKey(); refreshExportUI(); return b; }
@@ -2759,13 +2800,14 @@ function setTab(t) {
   if (t === currentTab) { if (!isDesktop()) sheet.classList.toggle('collapsed'); return; }
   currentTab = t;
   if (t === 'crop') cropEditing = true;
-  sheet.classList.remove('collapsed');
+  if (isDesktop()) sheet.classList.remove('collapsed'); else sheet.classList.add('collapsed');
   $$('.tab').forEach(b => b.setAttribute('aria-selected', String(b.dataset.tab === t)));
   $$('[data-panel]').forEach(p => { p.hidden = p.dataset.panel !== t; });
   $('#sheetTitle').textContent = TITLES[t];
   $('.sheet-body').scrollTop = 0;
   updateCropUI();
   if (t === 'export') refreshExportUI();
+  buildQuick();
   if (t === 'sign') updateSigPanel();
   if (t === 'text') updateTextPanel();
   if (t === 'blur') updateBlurPanel();
@@ -2773,7 +2815,7 @@ function setTab(t) {
   render();
 }
 $$('.tab').forEach(b => b.addEventListener('click', () => setTab(b.dataset.tab)));
-$('#sheetHead').addEventListener('click', () => { if (!isDesktop()) sheet.classList.toggle('collapsed'); });
+$('#sheetHead').addEventListener('click', () => { if (!isDesktop()) sheet.classList.add('collapsed'); });
 
 function updateHistoryUI() {
   $('#btnUndo').disabled = !past.length;
@@ -2873,7 +2915,7 @@ document.addEventListener('keydown', e => {
   if (!(e.ctrlKey || e.metaKey) || e.altKey) return;
   if (e.code === 'KeyC' && !e.shiftKey && img.src) {
     const sel = window.getSelection && String(window.getSelection());
-    if (sel) return;                                  // let normal text copy work
+    if (sel) return;
     e.preventDefault(); copyToClipboard(); return;
   }
   if (e.code === 'KeyZ' && !e.shiftKey) { e.preventDefault(); undo(); }
@@ -2891,6 +2933,249 @@ $('#verNote').textContent = CONFIG.version;
 $('#btnHelp').addEventListener('click', () => { if (help.showModal) help.showModal(); else help.setAttribute('open', ''); });
 $('#helpClose').addEventListener('click', () => help.close());
 help.addEventListener('click', e => { if (e.target === help) help.close(); });
+
+
+/* =========================================================
+   Mobile: quick bar under the image + overlay sheet ("⋯")
+   The quick bar only proxies clicks to the controls in the sheet,
+   so all editing logic stays in one place.
+   ========================================================= */
+var quickReady = false;
+const quick = $('#quick'), tabsEl = $('.tabs');
+const mobileUI = () => !isDesktop();
+const sheetOpen = () => !sheet.classList.contains('collapsed');
+function openSheet() { sheet.classList.remove('collapsed'); }
+function closeSheet() { if (mobileUI()) sheet.classList.add('collapsed'); }
+function setDock() {
+  const d = mobileUI() ? quick.offsetHeight + tabsEl.offsetHeight : 0;
+  document.documentElement.style.setProperty('--dock', d + 'px');
+}
+
+const ADJ_Q = [
+  { k: 'b', label: 'בהירות', sel: '[data-adj="b"]', reset: '[data-reset="b"]', signed: true },
+  { k: 'c', label: 'ניגודיות', sel: '[data-adj="c"]', reset: '[data-reset="c"]', signed: true },
+  { k: 's', label: 'רוויה', sel: '[data-adj="s"]', reset: '[data-reset="s"]', signed: true },
+  { k: 'w', label: 'חום צבע', sel: '[data-adj="w"]', reset: '[data-reset="w"]', signed: true },
+  { k: 'vigA', label: 'וינייט', sel: '#vigA', def: 0 },
+  { k: 'vigF', label: 'ריכוך וינייט', sel: '#vigF', def: 50 },
+  { k: 'vigC', label: 'מרכז וינייט' }
+];
+const adjDef = () => ADJ_Q.find(a => a.k === qAdj) || ADJ_Q[0];
+const adjText = (d, v) => `${d.label} \u2066${d.signed && v > 0 ? '+' : ''}${v}\u2069`;
+
+const qAttr = s => String(s).replace(/&/g, '&amp;').replace(/'/g, '&#39;').replace(/"/g, '&quot;');
+function P(sel, html, o = {}) {
+  return `<button class="qb${o.cls ? ' ' + o.cls : ''}" data-proxy="${qAttr(sel)}"${o.open ? ' data-open="1"' : ''}${o.style ? ` style="${o.style}"` : ''} aria-label="${qAttr(o.aria || html.replace(/<[^>]+>/g, '').trim())}">${html}</button>`;
+}
+function F(fn, html, o = {}) {
+  return `<button class="qb${o.cls ? ' ' + o.cls : ''}" data-fn="${fn}"${o.vis ? ` data-vis="${qAttr(o.vis)}"` : ''} aria-label="${qAttr(o.aria || html.replace(/<[^>]+>/g, '').trim())}">${html}</button>`;
+}
+const MORE = F('more', '⋯', { cls: 'icon q-more', aria: 'הגדרות נוספות' });
+const row = (scroll, fixed = '') => `<div class="q-row"><div class="q-scroll">${scroll}</div>${fixed ? `<div class="q-fixed">${fixed}</div>` : ''}</div>`;
+let quickSigKey = '';
+
+function buildQuick() {
+  if (!quickReady) return;
+  const t = currentTab, I = iconSvg;
+  let h = '';
+  if (t === 'open') {
+    h = row(F('pick', I('open') + 'גלריה', { cls: 'primary' }) + F('camera', I('camera') + 'צילום'), MORE);
+  } else if (t === 'crop') {
+    const ratios = RATIOS.filter(r => r.id !== 'custom').map(r => P(`#ratioChips [data-r="${r.id}"]`, r.label || r.id, { cls: r.label ? '' : 'ltr' })).join('');
+    h = row(ratios + P('#ratioChips [data-r="custom"]', 'מותאם', { open: 1 }) +
+            P('#btnRotL', I('rotl'), { cls: 'icon', aria: 'סיבוב שמאלה' }) + P('#btnRotR', I('rotr'), { cls: 'icon', aria: 'סיבוב ימינה' }) +
+            P('#btnSwap', I('swap'), { cls: 'icon', aria: 'החלפת אורך/רוחב' }) + P('#btnFlipH', I('fliph'), { cls: 'icon', aria: 'היפוך אופקי' }),
+            P('#btnCropApply', I('check') + 'החלה', { cls: 'primary' }) + P('#btnCropEdit', I('crop') + 'עריכה') + MORE);
+  } else if (t === 'adjust') {
+    h = `<div class="q-row"><span class="q-label" id="qLabel"></span><input type="range" id="qRange" dir="ltr" aria-label="ערך"><span class="q-hint" id="qHint" hidden></span>` +
+        `<button class="qb" id="qReset">איפוס</button></div>` +
+        row(ADJ_Q.map(a => F('adj:' + a.k, a.label)).join(''), MORE);
+  } else if (t === 'text') {
+    const sw = SWATCHES.map(c => P(`[data-swatch="col"] .sw[data-c="${c}"]`, '', { cls: 'qsw', style: `background:${c}`, aria: c })).join('');
+    const fonts = Object.keys(FONTS).map(k => P(`#txtFont [data-f="${k}"]`, FONTS[k].label, { style: `font-family:${FONTS[k].css.replace(/"/g, "'")}` })).join('');
+    h = row(F('editText', I('pencil') + 'עריכה', { vis: '#txtControls' }) + sw + P('#txtBold', '<b>B</b>', { aria: 'מודגש' }) + fonts +
+            P('#btnTxtRemove', I('trash'), { cls: 'icon', aria: 'מחיקת הטקסט' }),
+            P('#btnAddText', I('plus') + 'טקסט', { cls: 'primary' }) + MORE);
+  } else if (t === 'blur') {
+    h = row(['blur', 'pixel', 'solid'].map(m => P(`#blurMode [data-bm="${m}"]`, $(`#blurMode [data-bm="${m}"]`).textContent)).join('') +
+            ['rect', 'ell'].map(m => P(`#blurShape [data-bs="${m}"]`, $(`#blurShape [data-bs="${m}"]`).textContent)).join(''),
+            P('#btnBlurDel', I('trash'), { cls: 'icon', aria: 'מחיקת האזור' }) + MORE);
+  } else if (t === 'sign') {
+    const thumbs = library.map(r => P(`#sigGrid [data-id="${r.id}"] .add`, `<img src="${r.url}" alt="">`, { cls: 'thumb', aria: 'הוספת ' + r.name })).join('');
+    h = row(P('#btnSigUpload', I('plus') + 'העלאה') + thumbs, P('#btnSigRemove', I('trash'), { cls: 'icon', aria: 'הסרה מהתמונה' }) + MORE);
+    quickSigKey = library.map(r => r.id + r.name).join('|');
+  } else if (t === 'export') {
+    h = row(PRESETS.map(p => P(`#presetChips [data-preset="${p.id}"]`, p.label)).join('')) +
+        `<div class="q-row"><span class="q-info" id="qInfo"></span><div class="q-fixed">` +
+        P('#btnCopy', I('copy'), { cls: 'icon', aria: 'העתקה ללוח' }) + P('#btnDownload', I('export'), { cls: 'icon', aria: 'הורדה' }) +
+        P('#btnShare', I('share') + 'שיתוף', { cls: 'primary' }) + MORE + `</div></div>`;
+  }
+  quick.innerHTML = h;
+  if (t === 'adjust') bindQuickRange();
+  updateQuick();
+}
+
+/* ---- adjust slider in the quick bar ---- */
+let qDrag = false;
+function bindQuickRange() {
+  const r = $('#qRange');
+  r.addEventListener('input', () => {
+    const d = adjDef(), src = d.sel && $(d.sel); if (!src) return;
+    qDrag = true;
+    src.value = r.value; src.dispatchEvent(new Event('input', { bubbles: true }));
+    $('#qLabel').textContent = adjText(d, +r.value);
+  });
+  r.addEventListener('change', () => {
+    const d = adjDef(), src = d.sel && $(d.sel); qDrag = false;
+    if (src) src.dispatchEvent(new Event('change', { bubbles: true }));
+    updateQuick();
+  });
+  $('#qReset').addEventListener('click', resetAdj);
+}
+function setSrc(src, v) {
+  if (+src.value === v) return;
+  src.value = v;
+  src.dispatchEvent(new Event('input', { bubbles: true }));
+  src.dispatchEvent(new Event('change', { bubbles: true }));
+}
+function resetAdj() {
+  const d = adjDef();
+  if (d.k === 'vigC') $('#vigCenter').click();
+  else if (d.reset) $(d.reset).click();
+  else setSrc($(d.sel), d.def);
+  updateQuick();
+}
+function syncAdjSlider() {
+  const r = $('#qRange'); if (!r || !state) return;
+  const d = adjDef(), lab = $('#qLabel'), hint = $('#qHint'), rs = $('#qReset');
+  if (d.k === 'vigC') {
+    r.hidden = true; hint.hidden = false;
+    lab.textContent = d.label;
+    hint.textContent = state.vig.a > 0 ? 'גררו על התמונה' : 'הגדירו קודם עוצמת וינייט';
+    rs.disabled = Math.abs(state.vig.cx - 0.5) < 0.005 && Math.abs(state.vig.cy - 0.5) < 0.005;
+    return;
+  }
+  r.hidden = false; hint.hidden = true;
+  const src = $(d.sel);
+  r.min = src.min; r.max = src.max; r.step = src.step;
+  if (!qDrag) r.value = src.value;
+  lab.textContent = adjText(d, +src.value);
+  rs.disabled = +src.value === (d.def != null ? d.def : 0);
+}
+
+/* ---- keep the quick bar in sync with the sheet ---- */
+function updateQuick() {
+  if (!quickReady) return;
+  quick.hidden = !mobileUI();
+  if (!mobileUI()) { setDock(); return; }
+  $$('[data-proxy]', quick).forEach(b => {
+    const t = $(b.dataset.proxy);
+    const hid = !t || !!t.closest('[hidden]');
+    b.hidden = hid; if (hid) return;
+    b.disabled = !!t.disabled;
+    if (t.hasAttribute('aria-pressed')) b.setAttribute('aria-pressed', t.getAttribute('aria-pressed'));
+  });
+  $$('[data-vis]', quick).forEach(b => { const t = $(b.dataset.vis); b.hidden = !t || !!t.closest('[hidden]'); });
+  $$('[data-fn^="adj:"]', quick).forEach(b => b.setAttribute('aria-pressed', String(b.dataset.fn === 'adj:' + qAdj)));
+  $$('[data-fn="pick"],[data-fn="camera"]', quick).forEach(b => { b.disabled = false; });
+  syncAdjSlider();
+  const qi = $('#qInfo');
+  if (qi) qi.textContent = img.src ? `${$('#outDims').textContent} · ${$('#outSize').textContent}` : '';
+  if (currentTab === 'sign' && quickSigKey !== library.map(r => r.id + r.name).join('|')) { buildQuick(); return; }
+  setDock();
+}
+let qRaf = 0;
+function scheduleQuick() { if (!qRaf) qRaf = requestAnimationFrame(() => { qRaf = 0; updateQuick(); }); }
+
+quick.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b || b.disabled || b.id === 'qReset') return;
+  if (b.dataset.proxy) {
+    const t = $(b.dataset.proxy);
+    if (t && !t.disabled) { t.click(); if (b.dataset.open) openSheet(); }
+  } else if (b.dataset.fn) {
+    const fn = b.dataset.fn;
+    if (fn === 'more') { if (sheetOpen()) closeSheet(); else openSheet(); }
+    else if (fn === 'pick') fileInput.click();
+    else if (fn === 'camera') camInput.click();
+    else if (fn === 'editText') focusTextInput();
+    else if (fn.startsWith('adj:')) { qAdj = fn.slice(4); updateVigOverlay(); }
+  }
+  updateQuick();
+});
+
+/* Touching the image while the sheet is open just closes the sheet (no accidental edits) */
+stage.addEventListener('pointerdown', e => {
+  if (mobileUI() && sheetOpen() && img.src) {
+    e.__sheetClosed = true;
+    closeSheet();
+    e.stopPropagation(); e.preventDefault();
+  }
+}, true);
+$('#sheetClose').addEventListener('click', e => { e.stopPropagation(); closeSheet(); });
+/* swipe the sheet down to close it */
+(function () {
+  let y0 = null;
+  const head = $('#sheetHead');
+  head.addEventListener('pointerdown', e => { y0 = e.clientY; });
+  head.addEventListener('pointerup', e => { if (y0 != null && e.clientY - y0 > 30) closeSheet(); y0 = null; });
+  head.addEventListener('pointercancel', () => { y0 = null; });
+})();
+
+/* ---- Snapseed-style swipe on the image (adjust tab, mobile) ----
+   horizontal: change the value · vertical: choose the parameter */
+const swipeTag = $('#swipeTag');
+let sw = null, swTagTimer = null;
+function showSwipeTag(text) { clearTimeout(swTagTimer); swipeTag.textContent = text; swipeTag.hidden = false; }
+function hideSwipeTag() { clearTimeout(swTagTimer); swTagTimer = setTimeout(() => { swipeTag.hidden = true; }, 700); }
+stage.addEventListener('pointerdown', e => {
+  if (e.__sheetClosed || sw || !e.isPrimary || e.button > 0) return;
+  if (!mobileUI() || currentTab !== 'adjust' || !img.src || !state || showingOriginal || qAdj === 'vigC') return;
+  sw = { id: e.pointerId, x: e.clientX, y: e.clientY, mode: null, k0: ADJ_Q.findIndex(a => a.k === qAdj), changed: false };
+  try { stage.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
+});
+stage.addEventListener('pointermove', e => {
+  if (!sw || e.pointerId !== sw.id) return;
+  const dx = e.clientX - sw.x, dy = e.clientY - sw.y;
+  if (!sw.mode) {
+    if (Math.hypot(dx, dy) < 8) return;
+    sw.mode = Math.abs(dx) >= Math.abs(dy) ? 'val' : 'param';
+    if (sw.mode === 'val') { sw.src = $(adjDef().sel); sw.v0 = +sw.src.value; }
+  }
+  if (sw.mode === 'val') {
+    const src = sw.src, min = +src.min, max = +src.max, step = +src.step || 1;
+    const v = clamp(Math.round((sw.v0 + dx / (stage.clientWidth * 0.8) * (max - min)) / step) * step, min, max);
+    if (+src.value !== v) { src.value = v; src.dispatchEvent(new Event('input', { bubbles: true })); sw.changed = true; }
+    showSwipeTag(adjText(adjDef(), v));
+    syncAdjSlider();
+  } else {
+    const list = ADJ_Q.filter(a => a.k !== 'vigC');
+    const i = clamp(sw.k0 + Math.round(dy / 40), 0, list.length - 1);
+    if (list[i].k !== qAdj) { qAdj = list[i].k; updateQuick(); }
+    const d = adjDef();
+    showSwipeTag(adjText(d, +$(d.sel).value));
+  }
+});
+function swipeEnd(e) {
+  if (!sw || e.pointerId !== sw.id) return;
+  if (sw.changed) sw.src.dispatchEvent(new Event('change', { bubbles: true }));
+  sw = null;
+  hideSwipeTag();
+  updateQuick();
+}
+stage.addEventListener('pointerup', swipeEnd);
+stage.addEventListener('pointercancel', swipeEnd);
+
+/* ---- wiring ---- */
+new MutationObserver(scheduleQuick).observe(sheet, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['hidden', 'disabled', 'aria-pressed'] });
+if (window.ResizeObserver) new ResizeObserver(setDock).observe(quick);
+const mqDesk = window.matchMedia('(min-width:900px)');
+function onLayoutMode() {
+  if (isDesktop()) sheet.classList.remove('collapsed'); else sheet.classList.add('collapsed');
+  buildQuick(); updateVigOverlay(); setDock();
+}
+if (mqDesk.addEventListener) mqDesk.addEventListener('change', onLayoutMode); else if (mqDesk.addListener) mqDesk.addListener(onLayoutMode);
+quickReady = true;
+onLayoutMode();
 
 /* Re-render on layout changes */
 if (window.ResizeObserver) new ResizeObserver(() => render()).observe(stage);
