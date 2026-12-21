@@ -177,22 +177,25 @@ html,body{font-family:"Heebo","Segoe UI","Noto Sans Hebrew","Arial Hebrew",Arial
 .facts .ph{font-size:.9em}.qa .ph{border-color:#aaa;background:#f3f3f3;color:#777}
 .movers{display:flex;justify-content:center;gap:2cqw;width:96%;margin-top:3.2cqw;direction:rtl}
 .mover{flex:0 0 22cqw;background:rgba(255,255,255,.14);border-radius:1.8cqw;padding:2cqw 1.1cqw 1.8cqw;display:flex;flex-direction:column;align-items:center;text-align:center;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
-.mlab{font-size:1.15cqw;font-weight:800;margin-top:1cqw;color:#ffe600;direction:rtl}
+.mlab{font-size:1.15cqw;font-weight:800;margin-top:1cqw;color:#7fe7ff;direction:rtl}
 .mname{font-size:2.5cqw;font-weight:900;margin-top:0;line-height:1.15;min-height:2.3em;display:flex;align-items:center;justify-content:center;direction:rtl}
 .mfrom{font-size:1.45cqw;margin-top:.3cqw;opacity:.95;line-height:1.3;min-height:3.9em;display:flex;align-items:center;justify-content:center;direction:rtl}
 .mfrom .ph{font-size:.9em}
-.marrow{font-size:1.9cqw;margin:.5cqw 0 0;color:#ffe600}
-.mto{font-size:1.5cqw;font-weight:800;padding:.5cqw 1cqw;border-radius:1.2cqw;background:#ffe600;color:#111;line-height:1.3;margin-top:.4cqw;min-height:4.7em;display:flex;align-items:center;justify-content:center;direction:rtl}
+.marrow{font-size:1.9cqw;margin:.5cqw 0 0;color:#7fe7ff}
+.mto{font-size:1.5cqw;font-weight:800;padding:.5cqw 1cqw;border-radius:1.2cqw;background:#7fe7ff;color:#0b1f4a;line-height:1.3;margin-top:.4cqw;min-height:4.7em;display:flex;align-items:center;justify-content:center;direction:rtl}
 .mto .ph{border-color:#999;background:rgba(0,0,0,.06);color:#555;font-size:.9em}
 .solo.join .prole{border-radius:2cqw;line-height:1.3;max-width:100%}
-/* ===== v29: נפרדים – לב + שמות ===== */
+/* ===== v30: נפרדנו – לב + שמות ===== */
 .bye1{display:flex;align-items:center;justify-content:center;gap:4cqw;width:94%;margin-top:2.2cqw;direction:rtl}
 .bcol{display:flex;flex-direction:column;gap:1.5cqw;flex:0 0 29cqw}
 .bheart{flex:0 0 22cqw;position:relative;display:grid;place-items:center;filter:drop-shadow(0 1.2cqw 2.2cqw rgba(0,0,0,.35))}
 .bheart svg{width:22cqw;height:auto;overflow:visible}
 .bname{font-size:2.35cqw;font-weight:900;color:#2b1020;text-align:center;padding:1.05cqw 1.2cqw;border-radius:1.7cqw;border:.4cqw solid transparent;line-height:1.2;direction:rtl;
   background:linear-gradient(#fff,#fff) padding-box,linear-gradient(var(--ang,135deg),#ffe600,#ff4ecd,#00e5ff,#7b2ff7,#ffe600) border-box;box-shadow:0 .9cqw 1.8cqw rgba(0,0,0,.28)}
-/* ===== v29: שקף תמונות לתחום ===== */
+/* ===== v30: שמש – "האנשים שלנו" ===== */
+.sunwrap{width:17cqw;display:inline-block;filter:drop-shadow(0 0 2.5cqw rgba(255,214,0,.75))}
+.sunwrap svg{width:100%;height:auto;overflow:visible;display:block}
+/* ===== v30: שקף תמונות (תחום / סיור) ===== */
 .pgrid{display:flex;gap:2cqw;justify-content:center;align-items:center;width:97%;direction:rtl;margin-top:-.2cqw}
 .pgrid .pol{width:30.5cqw;flex:none;align-self:auto;padding:.9cqw .9cqw 0}
 .pgrid .pol:nth-child(1){rotate:1.6deg}.pgrid .pol:nth-child(2){rotate:-1.2deg}.pgrid .pol:nth-child(3){rotate:1.2deg}
@@ -277,7 +280,7 @@ button:focus-visible{outline:.25cqw solid #ffe600;outline-offset:.2cqw}
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/TextPlugin.min.js"></script>
 <script>
 /* =====================================================================
-   אשל Wrapped 2026 | v29 – מנוע Electric + GSAP, עיצוב ותוכן v7
+   אשל Wrapped 2026 | v30 – מנוע Electric + GSAP, עיצוב ותוכן v7
    CONTENT – כאן עורכים את כל התוכן. שדה null / חסר מוצג כ-Placeholder.
 
    v13: ללא וידאו – תמונות בלבד.
@@ -304,7 +307,7 @@ const IMG = { P1:"images/profile-demo-01.jpg", P2:"images/profile-demo-02.jpg", 
 const CONTENT = {
   orgName: "ג'וינט-אשל",
   logo: "images/eshel-logo.png",
-  opening: { kicker: "אשל Wrapped", title: "השנה *שלנו* במבט אחד", sub: null },
+  opening: { kicker: "אשל Wrapped", title: "השנה *שלנו* - מבט על שנת 2026", sub: "שנה של עשייה, שותפויות השפעה ושפע של טוב..." },
   domains: [
     { name: "עצמאיים", emoji: "🏡", bg: "#ff4ecd,#7b2ff7", accent: "#7b2ff7", icons: ["🏡","🔑","🌱","☀️"],
       items: [
@@ -369,8 +372,12 @@ const CONTENT = {
       photos: [ { img: MIA.A, caption: false, after: 1 },
                 { img: MIA.B, caption: false, after: 2 },
                 { img: MIA.C, caption: false, after: 3 } ] },
-    { name: "מי\"א – מרכז ידע אשל", emoji: "\uD83D\uDCDA", bg: "#b24592,#f15f79 55%,#5b247a", accent: "#b24592", icons: ["\uD83D\uDCDA","\uD83D\uDD0E","\uD83E\uDDE0","\uD83D\uDCA1"],
-      items: [ {}, {}, {} ],
+    { name: "מי\"א – מרכז ידע אשל, שיווק והפצה", emoji: "\uD83D\uDCDA", bg: "#b24592,#f15f79 55%,#5b247a", accent: "#b24592", icons: ["\uD83D\uDCDA","\uD83D\uDD0E","\uD83E\uDDE0","\uD83D\uDCA1"],
+      items: [
+        { text: "כנס הזדקנות מיטבית 2026 - 270 משתתפים" },
+        { text: "הוצאה לאור - ספר חלוצי בפסיכותרפיה בזקנה" },
+        { text: "חירום בזקנה - מעל מיליון צפיות בסרטונים" }
+      ],
       photos: [ null, null, null ] },
     { name: "כספים וקשרי חוץ", emoji: "💰", bg: "#a8ff78,#00b09b 50%,#0f3443", accent: "#00936f", icons: ["💰","📈","🪙","🌍"],
       numbers: [
@@ -399,8 +406,8 @@ const CONTENT = {
       photos: [ { img: AGIL.A, caption: "תכנית מובילי חדשנות – מחזור 1" },
                 { img: AGIL.B, caption: "קורסים והאקתונים" } ] }
   ],
-  farewellTitle: "יש אנשים *שמשאירים* *חותם*",
-  leavingTitle: "*נפרדים*",
+  farewellTitle: "*האנשים* *שלנו*",
+  leavingTitle: "*נפרדנו*",
   leaving: ["אירית פישר", "נעמי קרן", "הדסה השקס", "גליה אלגרנטי שטרית", "דבורה תשתית", "יעל סמוני", "דורית וולך"],
   welcomeTitle: "ברוכים *הבאים* *למשפחה!*",
   joining: [
@@ -419,24 +426,24 @@ const CONTENT = {
   movedSlides: [
     [
       { name:"מילי בלום זך", from:"מנהלת ביה\"ס הלאומי להזדקנות מיטבית", to:"ראש תחום שירותים בקהילה" },
-      { name:"נורית שיינמן", from:"מנהלת תכנית רשת מקומית לצפון, תחום שירותים בקהילה", to:"מנהלת מקצועית תכנית מח\"ר, יחידת החירום בג'וינט" },
-      { name:"מירית קארו", from:"רכזת תכנית תיאום טיפול בתחום שירותים בקהילה", to:"רכזת תוכניות חירום וניצולי שואה, תחום שירותים בקהילה" },
-      { name:"עטרה קבקוב גורלי", from:"רכזת קהילות תומכות בתחום שירותים בקהילה", to:"רכזת מערכות מידע ודאטה, תחום שירותים בקהילה" }
+      { name:"נורית שיינמן", from:"מנהלת תכנית רשת מקומית לצפון - תחום שירותים בקהילה", to:"מנהלת מקצועית תכנית מח\"ר, יחידת החירום בג'וינט" },
+      { name:"מירית קארו", from:"רכזת תכנית תיאום טיפול בתחום", to:"רכזת תוכניות חירום וניצולי שואה, תחום שירותים בקהילה" },
+      { name:"עטרה קבקוב גורלי", from:"רכזת קהילות תומכות בתחום", to:"רכזת מערכות מידע ודאטה, תחום שירותים בקהילה" }
     ],
     [
-      { name:"דוד פלד", from:"מתכלל מהלך הסיעוד, תחום בריאות ותפקוד", to:"מנהל תכנית דחיקת סיעוד ומתכלל מהלך הסיעוד" },
-      { name:"אלעד רווה", from:"מנהל פיתוח ידע במהלך הסיעוד", to:"מנהל בית הספר הלאומי להזדקנות מיטבית, מי\"א" },
-      { name:"רינת גנור", from:null, to:"מנהלת שיווק ורכזת למידת עובדים, מי\"א" },
-      { name:"קרן אליהו שוובכר", from:null, to:"מנהלת לשכת מנכ\"ל ורכזת פורום שותפים, מטה" }
+      { name:"דוד פלד", from:"מתכלל מהלך הסיעוד, תחום בריאות ותפקוד", to:"מנהל תכנית דחיקת סיעוד" },
+      { name:"אלעד רווה", from:"מנהל פיתוח ידע מהלך הסיעוד בתחום בריאות ותפקוד", to:"מנהל בית הספר הלאומי להזדקנות מיטבית, מי\"א" },
+      { name:"רינת גנור", from:"מנהלת שיווק והפצה", to:"מנהלת שיווק ורכזת למידת עובדים, מרכז ידע אשל" },
+      { name:"קרן אליהו שוובכר", from:"מנהלת לשכת מנכ\"ל", to:"מנהלת לשכת מנכ\"ל ורכזת פורום שותפים, מטה" }
     ],
     [
-      { name:"נעה כהן", from:null, to:"מזכירת מנכ\"ל, מטה" },
-      { name:"דיאנה שמעוני", from:"מנהלת תחום תכנון", to:"מנהלת אסטרטגיה ומשנה למנכ\"ל, מטה" }
+      { name:"נעה כהן", from:"מזכירת מהלך מוני 100", to:"מזכירת מהלך מוני 100 ומזכירת מנכ\"ל, מטה" },
+      { name:"דיאנה שמעוני", from:"ראש תחום תכנון", to:"מנהלת אסטרטגיה ומשנה למנכ\"ל, מטה" }
     ]
   ],
   conf: { abroad: 7, studies: 15 },
   stats: [ {}, {}, {}, {} ],
-  ending: { title: "ממשיכים *יחד* ל-2027", sub: null }
+  ending: { title: "ממשיכים *יחד* לשנת 2027" }
 };
 
 (function(){
@@ -449,6 +456,9 @@ const wrap = document.getElementById('slides'), bgs = document.getElementById('b
 const W = 1920, H = 1080;
 let SCALE = 1;
 const $ = (s,q)=>s.querySelector(q), $$ = (s,q)=>[...s.querySelectorAll(q)];
+const SUN = `<span class="sunwrap"><svg viewBox="0 0 100 100" aria-hidden="true"><defs><radialGradient id="sg" cx=".4" cy=".35" r=".75"><stop offset="0" stop-color="#fff7b0"/><stop offset=".5" stop-color="#ffd60a"/><stop offset="1" stop-color="#ff9f1c"/></radialGradient></defs>
+  <g class="sunrays" stroke="#ffe600" stroke-width="4.5" stroke-linecap="round">${Array.from({length:16},(_,i)=>{const a=i*22.5*Math.PI/180,r1=i%2?36:34,r2=i%2?44:48;return `<line x1="${(50+r1*Math.cos(a)).toFixed(1)}" y1="${(50+r1*Math.sin(a)).toFixed(1)}" x2="${(50+r2*Math.cos(a)).toFixed(1)}" y2="${(50+r2*Math.sin(a)).toFixed(1)}"/>`}).join('')}</g>
+  <circle cx="50" cy="50" r="27" fill="url(#sg)"/><circle cx="50" cy="50" r="27" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="2"/></svg></span>`;
 const has = v => v !== null && v !== undefined && v !== '';
 const PH = (v,label) => has(v) ? v : `<span class="ph">${label}</span>`;
 const esc = t => String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
@@ -465,9 +475,10 @@ const S = [{ type:'pre', name:'זו השנה שהייתה', tr:'fade', bg:BG.end
 C.domains.forEach((d,i)=>{ S.push({ type:'domain', name:d.name, d, i, tr:DTR[i%5], bg:d.bg });
   S.push({ type:'dphotos', name:d.name+' · תמונות', d, i, tr:DTR[(i+2)%5], bg:d.bg }); });
 S.push({ type:'tour', name:'סיור אשל', tr:'zoom', bg:"#134e5e,#71b280 50%,#f7b733" });
-S.push({ type:'intro', v:'bye', name:'יש אנשים שמשאירים חותם', tr:'fade', bg:BG.bye });
+S.push({ type:'dphotos', name:'סיור אשל · תמונות', d:{ name:'סיור אשל', emoji:'\uD83D\uDE90', photos:[null,null,null] }, i:0, tr:'slide', bg:"#134e5e,#71b280 50%,#f7b733" });
+S.push({ type:'intro', v:'bye', name:'האנשים שלנו', tr:'fade', bg:BG.bye });
 S.push({ type:'conf', name:'כנסים ולימודים', tr:'slide', bg:"#0f2027,#2c5364 50%,#00b09b" });
-S.push({ type:'leavers', name:'נפרדים', tr:'up', bg:BG.bye });
+S.push({ type:'leavers', name:'נפרדנו', tr:'up', bg:BG.bye });
 S.push({ type:'intro', v:'hi', name:'ברוכים הבאים', tr:'circle', bg:BG.hi });
 C.joining.forEach((p,i)=>S.push({ type:'person', v:'hi', name:'מצטרפים · '+(i+1), p, i, tr:JTR[i%3], bg:BG.hi }));
 C.movedSlides.forEach((g,i)=>S.push({ type:'moved', name:'התחדשו · '+(i+1)+'/'+C.movedSlides.length, g, i, tr:['zoom','slide','wipe'][i%3], bg:"#1d2b64,#7b2ff7 50%,#ff4ecd" }));
@@ -523,7 +534,7 @@ function html(s){
         <path d="M50 88C20 62 4 44 4 28 4 14 15 5 28 5c10 0 18 6 22 13C54 11 62 5 72 5c13 0 24 9 24 23 0 16-16 34-46 60z" fill="url(#hs)"/></svg></div>
       <div class="bcol">${Lf.map((n,k)=>tile(n,k+4)).join('')}</div>
     </div>`; }
-  if (s.type==='intro'){ const bye=s.v==='bye'; return `<div class="bigemoji">${bye?'❤️':'🎉'}</div>
+  if (s.type==='intro'){ const bye=s.v==='bye'; return `<div class="bigemoji">${bye?SUN:'🎉'}</div>
     <div class="h1 ttl" dir="rtl" style="margin-top:1cqw">${words(bye?C.farewellTitle:C.welcomeTitle)}</div>`; }
   if (s.type==='person'){ const p=s.p, bye=s.v==='bye', flip=s.i%2===1;
     const q = has(p.quote) ? p.quote : (bye ? '[כמה מילים שהעובד/ת בחר/ה לומר]' : '');
@@ -543,7 +554,6 @@ function html(s){
       </div></div>`; }
   if (s.type==='tour') return `<div class="tour" dir="rtl">
     <div class="tinfo">
-      <div class="kicker">יוצאים לדרך 🚐</div>
       <div class="h1 ttl" dir="rtl">${words('סיור *אשל*')}</div>
       <div class="tdate">📅 28–29 ביוני 2026</div>
       <div class="troute" dir="rtl">${['עמק יזרעאל','כרמל','חיפה','עוספיא'].map((p,k)=>`${k?'<span class="tline"></span>':''}<span class="tstop"><i></i>${p}</span>`).join('')}</div>
@@ -571,8 +581,7 @@ function html(s){
       <div class="v">${has(st.value)?`<span data-to="${st.value}">${Number(st.value).toLocaleString('en-US')}</span>${st.suffix||''}`:`<span class="ph">[נתון ${k+1}]</span>`}</div>
       <div class="t">${PH(st.label,'[תיאור הנתון]')}</div></div>`).join('')}</div>`;
   if (s.type==='end') return `${yearHTML('2027','style="font-size:.78em"')}
-    <div class="h1 ttl" dir="rtl" style="margin-top:.6cqw">${words(C.ending.title)}</div>
-    <div class="sub">${PH(C.ending.sub,'[מסר סיום]')}</div>`;
+    <div class="h1 ttl" dir="rtl" style="margin-top:.6cqw">${words(C.ending.title)}</div>`;
 }
 const slides = S.map(s => { const el=document.createElement('section'); el.className='slide'; el.dir='rtl';
   el.dataset.tr=s.tr; el.innerHTML=`<div class="inner" dir="rtl">${html(s)}</div>`; wrap.appendChild(el); return el; });
@@ -707,6 +716,7 @@ const ENTER = {
         .fromTo(n,{x:fromRight?160:-160,opacity:0,scale:.85},{x:0,opacity:1,scale:1,duration:1.1,ease:'expo.out'})
         .to(n,{y:k%2?6:-6,duration:2.4,ease:'sine.inOut',repeat:-1,yoyo:true}); }); },
   intro(s,d){ const bye=d.v==='bye', e=$(s,'.bigemoji');
+    if (bye && $(s,'.sunrays')) G.to($(s,'.sunrays'),{rotation:360,svgOrigin:'50 50',duration:18,repeat:-1,ease:'none'});
     G.timeline().from(e,{scale:.2,opacity:0,duration:.7,ease:'back.out(2.2)'}).to(e,{scale:1.12,duration:.8,ease:'sine.inOut',repeat:-1,yoyo:true},'+=.3');
     wordsIn($(s,'.ttl'),.5,.15);
     if (!bye) G.delayedCall(.9,()=>impact(.45,true,170)); },
@@ -746,7 +756,6 @@ const ENTER = {
         G.to(o,{n:to,duration:1.6,ease:'power3.out',delay:1.1+k*.25,onUpdate:()=>{v.textContent=Math.round(o.n).toLocaleString('en-US');},onComplete:()=>bump(el)}); }
       else G.delayedCall(1.6+k*.25,()=>bump(el)); }); },
   end(s){ yearDrop(s,.2); wordsIn($(s,'.ttl'),1.1,.14);
-    fadeUp($(s,'.sub'),2.6);
     G.delayedCall(1,()=>impact(.5,true,180)); G.delayedCall(2.7,()=>burst(120)); kenBurns(s); }
 };
 
@@ -840,12 +849,12 @@ function fxCfg(s){ const b={stars:.5,globe:0,fling:0,rise:0,orbit:0,eq:0,sun:0};
     case 'pre': return {t:{...b,stars:1,globe:1,sun:1},g:{x:.5,y:1.45,r:.85,a:.7}};
     case 'open': return {t:{...b,stars:1,globe:1},g:{x:.5,y:.5,r:.42,a:.42}};
     case 'domain': return {t:{...b,stars:.35,fling:1},icons:s.d.icons||[s.d.emoji]};
-    case 'intro': return s.v==='bye'?{t:{...b,stars:.7,rise:1},rise:['💛','🤍','🕊️','🌷']}:{t:{...b,stars:.5,rise:1},rise:['🎈','🎉','🌟','🎈']};
+    case 'intro': return s.v==='bye'?{t:{...b,stars:.7,rise:1},rise:['☀️','🌱','✨','🌟']}:{t:{...b,stars:.5,rise:1},rise:['🎈','🎉','🌟','🎈']};
     case 'person': return s.v==='bye'?{t:{...b,stars:.6,rise:.45,orbit:1},rise:['💛','🤍','🌷']}:{t:{...b,stars:.4,orbit:1}};
     case 'stats': case 'conf': return {t:{...b,stars:.6,eq:1}};
     case 'tour': return {t:{...b,stars:.5,rise:.5},rise:['🚐','🌿','🌊','📸']};
     case 'dphotos': return fxCfg({type:'domain',d:s.d});
-    case 'leavers': return {t:{...b,stars:.6,rise:1},rise:['\uD83D\uDC9B','\uD83E\uDD0D','\uD83E\uDE77','\uD83C\uDF37']};
+    case 'leavers': return {t:{...b,stars:.6,rise:1},rise:['\uD83D\uDC9B','\uD83D\uDE4F','\uD83E\uDD0D','\uD83D\uDE4C','\uD83C\uDF37','\uD83D\uDE4F']};
     case 'moved': return {t:{...b,stars:.6,rise:.6},rise:['🔄','⭐','🚀','✨']};
     case 'end': return {t:{...b,stars:1,globe:1,sun:1},g:{x:.5,y:1.45,r:.85,a:.7}};
   } }
