@@ -67,6 +67,7 @@ html,body{font-family:"Heebo","Segoe UI","Noto Sans Hebrew","Arial Hebrew",Arial
 .avwrap{position:relative;flex:none}
 .avwrap.ring::before{content:"";position:absolute;inset:-1.3cqw;border-radius:50%;
   background:conic-gradient(#ffe600,#ff4ecd,#00e5ff,#7b2ff7,#ffe600);animation:spin 5s linear infinite}
+.avwrap.ring.bye::before{background:conic-gradient(#ffe600,#ff9a8b,#fff3d6,#f8b195,#ffe600)}
 .avatar{position:relative;width:25cqw;aspect-ratio:1;border-radius:50%;overflow:hidden;font-size:1.8cqw;
   display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.14);
   border:.3cqw dashed rgba(255,255,255,.85);box-shadow:0 0 0 1cqw rgba(255,255,255,.18),0 2cqw 4cqw rgba(0,0,0,.35)}
@@ -257,7 +258,7 @@ button:focus-visible{outline:.25cqw solid #ffe600;outline-offset:.2cqw}
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/TextPlugin.min.js"></script>
 <script>
 /* =====================================================================
-   אשל Wrapped 2026 | v24 – מנוע Electric + GSAP, עיצוב ותוכן v7
+   אשל Wrapped 2026 | v26 – מנוע Electric + GSAP, עיצוב ותוכן v7
    CONTENT – כאן עורכים את כל התוכן. שדה null / חסר מוצג כ-Placeholder.
 
    v13: ללא וידאו – תמונות בלבד.
@@ -438,7 +439,7 @@ function avatarHTML(p, bye){
   const vid = isVideo(p) && has(p.video);
   const label = has(p.videoLabel) ? p.videoLabel : (bye ? 'מילות פרידה' : 'נעים להכיר');
   const inner = has(p.img) ? `<img src="${p.img}" alt="">` : (vid ? '🎬 וידאו' : '📷 תמונה');
-  return `<div class="avwrap${bye?'':' ring'}">
+  return `<div class="avwrap ring${bye?' bye':''}">
     <div class="avatar${has(p.img)||vid?' real':''}">${inner}${vid?`<video playsinline preload="metadata" src="${p.video}"></video>`:''}</div>
     ${vid?`<svg class="prog" viewBox="0 0 36 36"><circle class="trk" cx="18" cy="18" r="17"/><circle class="val" cx="18" cy="18" r="17" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100"/></svg>
     <div class="vplay"><button class="pbtn" aria-label="הפעלת סרטון"><span class="pulse"></span><span class="pulse"></span>${IC.play}</button>
@@ -764,7 +765,7 @@ function fxCfg(s){ const b={stars:.5,globe:0,fling:0,rise:0,orbit:0,eq:0,sun:0};
     case 'open': return {t:{...b,stars:1,globe:1},g:{x:.5,y:.5,r:.42,a:.42}};
     case 'domain': return {t:{...b,stars:.35,fling:1},icons:s.d.icons||[s.d.emoji]};
     case 'intro': return s.v==='bye'?{t:{...b,stars:.7,rise:1},rise:['💛','🤍','🕊️','🌷']}:{t:{...b,stars:.5,rise:1},rise:['🎈','🎉','🌟','🎈']};
-    case 'person': return s.v==='bye'?{t:{...b,stars:.6,rise:.45},rise:['💛','🤍','🌷']}:{t:{...b,stars:.4,orbit:1}};
+    case 'person': return s.v==='bye'?{t:{...b,stars:.6,rise:.45,orbit:1},rise:['💛','🤍','🌷']}:{t:{...b,stars:.4,orbit:1}};
     case 'stats': case 'conf': return {t:{...b,stars:.6,eq:1}};
     case 'tour': return {t:{...b,stars:.5,rise:.5},rise:['🚐','🌿','🌊','📸']};
     case 'moved': return {t:{...b,stars:.6,rise:.6},rise:['🔄','⭐','🚀','✨']};
