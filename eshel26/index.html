@@ -713,6 +713,10 @@ S.forEach((s,j)=>{ const b=document.createElement('div'); b.className='bar'; b.i
   const d=document.createElement('button'); d.className='dot'; d.title=s.name; d.setAttribute('aria-label',s.name);
   d.addEventListener('click',e=>{ e.stopPropagation(); go(j); }); dotsEl.appendChild(d); });
 const fills=[...barsEl.querySelectorAll('i')], dots=[...dotsEl.children];
+/* אמוג'ים צפים בשקפי התחומים. להאטה/האצה משנים כאן:
+   speedMin/speedMax = מהירות (חלק מרוחב המסך בשנייה), gap = שניות בין אמוג'י לאמוג'י,
+   spin = מהירות סיבוב, alpha = שקיפות */
+const EMOJI_FX = { speedMin:.03, speedMax:.07, gap:1.5, spin:.4, alpha:.3 };
 let cur=-1, navTl=null, auto=false, elapsed=0, warp=0, warpDir=1, fxT=null, flung=[];
 function ui(){ fills.forEach((x,j)=>x.style.width=(j<cur||(j===cur&&!auto))?'100%':'0%');
   dots.forEach((d,j)=>d.classList.toggle('on',j===cur)); countEl.textContent=`${cur+1} / ${N}`;
@@ -821,11 +825,11 @@ function drawFX(dt){ f.clearRect(0,0,W,H);
   if(fx.eq>.02){ const n=36, bw=W/n; for(let i=0;i<n;i++){ const h=H*(.06+.26*fx.eq*Math.abs(Math.sin(T*2.1+i*.62)*Math.cos(T*1.3+i*.29)));
     f.fillStyle=`hsla(${(i*11+T*30)%360},90%,65%,${.3*fx.eq})`; f.fillRect(i*bw+bw*.15,H-h,bw*.7,h); } }
   drawOrbit(fx.orbit);
-  if(fxT&&fxT.icons&&fx.fling>.5){ spawnF-=dt; if(spawnF<=0){ spawnF=.3;
-    flung.push({x:W+40,y:Math.random()*H,vx:-W*(.1+Math.random()*.18),vy:(Math.random()-.5)*H*.05,r:0,vr:(Math.random()-.5)*2,
+  if(fxT&&fxT.icons&&fx.fling>.5){ spawnF-=dt; if(spawnF<=0){ spawnF=EMOJI_FX.gap;
+    flung.push({x:W+40,y:Math.random()*H,vx:-W*(EMOJI_FX.speedMin+Math.random()*(EMOJI_FX.speedMax-EMOJI_FX.speedMin)),vy:(Math.random()-.5)*H*.02,r:0,vr:(Math.random()-.5)*EMOJI_FX.spin,
       e:fxT.icons[Math.random()*fxT.icons.length|0],sz:W*(.03+Math.random()*.035)}); } }
   f.textAlign='center'; f.textBaseline='middle';
-  flung=flung.filter(p=>{ p.x+=p.vx*dt; p.y+=p.vy*dt; p.r+=p.vr*dt; f.save(); f.globalAlpha=.4*fx.fling; f.translate(p.x,p.y); f.rotate(p.r);
+  flung=flung.filter(p=>{ p.x+=p.vx*dt; p.y+=p.vy*dt; p.r+=p.vr*dt; f.save(); f.globalAlpha=EMOJI_FX.alpha*fx.fling; f.translate(p.x,p.y); f.rotate(p.r);
     f.font=`${p.sz}px serif`; f.fillText(p.e,0,0); f.restore(); return p.x>-60; });
   if(fxT&&fxT.rise&&fx.rise>.2){ spawnR-=dt*fx.rise; if(spawnR<=0){ spawnR=.28;
     risers.push({x:Math.random()*W,y:H+30,vy:-H*(.08+Math.random()*.12),ph:Math.random()*6.28,e:fxT.rise[Math.random()*fxT.rise.length|0],sz:W*(.022+Math.random()*.03)}); } }
