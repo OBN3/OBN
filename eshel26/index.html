@@ -266,6 +266,13 @@ button:focus-visible{outline:.25cqw solid #ffe600;outline-offset:.2cqw}
   .dbody.photo-enlarged .aphotos.n3 .pol:nth-child(n+2){width:100%;max-height:100%}
   .dbody.photo-enlarged .aphotos.n3 .pol:nth-child(n+2) .pimg{max-height:11.5cqw}
   .dbody.photo-enlarged .aphotos.n3 .pol:nth-child(n+2) img.fit-contain{max-height:11.5cqw}
+
+/* Music control: compact, unobtrusive, independent of slide animations. */
+#musicBtn{position:absolute;right:2cqw;bottom:1.4cqw;z-index:12;display:none;
+  background:rgba(0,0,0,.6);border:1px solid rgba(255,255,255,.5);border-radius:4cqw;
+  color:#fff;font-size:1.35cqw;font-weight:700;padding:.55cqw 1.25cqw;cursor:pointer;direction:rtl}
+#musicBtn.visible{display:block}
+#musicBtn:focus-visible{outline:.25cqw solid #ffe600}
 </style>
 
 <!--[if gte mso 9]><xml>
@@ -277,6 +284,7 @@ button:focus-visible{outline:.25cqw solid #ffe600;outline-offset:.2cqw}
 </xml><![endif]-->
 </head>
 <body dir="rtl">
+  <audio id="eshelMusic" src="images/eshel2026music.mp3" preload="auto" loop></audio>
 <div id="deck" dir="rtl" aria-label="ג'וינט-אשל – סיכום שנת 2026">
   <div id="world"><div id="bgs"></div><canvas id="fx"></canvas><div id="slides"></div></div>
   <div id="flash"></div>
@@ -284,6 +292,7 @@ button:focus-visible{outline:.25cqw solid #ffe600;outline-offset:.2cqw}
   <div id="bars" dir="rtl"></div>
   <div id="logo" dir="rtl"><div class="mark empty" id="logoMark">לוגו</div><div class="lt" id="logoText"></div></div>
   <div id="hint" dir="rtl">קליק / → למסך הבא · ← לחזרה · F מסך מלא · A אוטומטי · R הפעלה חוזרת</div>
+    <button id="musicBtn" type="button" aria-label="השתקת מוזיקה" title="השתק / הפעל מוזיקה">🔊 מוזיקה</button>
   <div id="nav" dir="rtl">
     <button id="prevBtn">הקודם</button>
     <div id="dots"></div>
@@ -825,6 +834,58 @@ const fills=[...barsEl.querySelectorAll('i')], dots=[...dotsEl.children];
    spin = מהירות סיבוב, alpha = שקיפות */
 const EMOJI_FX = { speedMin:.03, speedMax:.07, gap:1.5, spin:.4, alpha:.3 };
 let cur=-1, navTl=null, auto=false, elapsed=0, warp=0, warpDir=1, fxT=null, flung=[];
+
+// Soundtrack: starts on slide 2 (index 1), persists through slide changes,
+// loops if necessary, fades in over 3s and out over 5s on the final slide.
+const music=document.getElementById('eshelMusic');
+const musicBtn=document.getElementById('musicBtn');
+const MUSIC_VOLUME=.35;
+let musicMuted=false, musicStarted=false, musicFade=0, musicBlocked=false;
+function fadeMusic(target,seconds,done){
+  cancelAnimationFrame(musicFade);
+  const startVol=music.volume, started=performance.now();
+  const step=now=>{
+    const t=Math.min(1,(now-started)/(seconds*1000));
+    music.volume=startVol+(target-startVol)*(t*t*(3-2*t));
+    if(t<1) musicFade=requestAnimationFrame(step);
+    else if(done) done();
+  };
+  musicFade=requestAnimationFrame(step);
+}
+function updateMusicButton(){
+  musicBtn.classList.toggle('visible',cur>=1);
+  musicBtn.textContent=musicBlocked?'▶ הפעל מוזיקה':musicMuted||music.paused?'🔇 מוזיקה':'🔊 מוזיקה';
+  musicBtn.setAttribute('aria-label',musicMuted||music.paused?'הפעל מוזיקה':'השתק מוזיקה');
+}
+function startMusic(){
+  if(musicMuted){updateMusicButton();return;}
+  if(!musicStarted){music.volume=0;musicStarted=true;}
+  const result=music.play();
+  if(result&&result.then) result.then(()=>{
+    musicBlocked=false;
+    fadeMusic(MUSIC_VOLUME,3);
+    updateMusicButton();
+  }).catch(()=>{musicBlocked=true;updateMusicButton();});
+  else {fadeMusic(MUSIC_VOLUME,3);updateMusicButton();}
+}
+function syncMusic(n){
+  cancelAnimationFrame(musicFade);
+  if(n===0){music.pause();music.currentTime=0;musicStarted=false;music.volume=0;musicBlocked=false;}
+  else if(n===N-1){
+    if(!music.paused) fadeMusic(0,5,()=>{if(cur===N-1)music.pause();});
+  } else if(music.paused&&!musicMuted) startMusic();
+  else if(!musicMuted&&!music.paused&&music.volume<MUSIC_VOLUME) fadeMusic(MUSIC_VOLUME,1);
+  updateMusicButton();
+}
+musicBtn.addEventListener('click',e=>{
+  e.stopPropagation();
+  if(musicMuted||music.paused){musicMuted=false;startMusic();}
+  else {musicMuted=true;cancelAnimationFrame(musicFade);music.pause();updateMusicButton();}
+});
+musicBtn.addEventListener('pointerdown',e=>e.stopPropagation());
+musicBtn.addEventListener('pointerup',e=>e.stopPropagation());
+music.addEventListener('error',()=>{musicBlocked=true;musicBtn.textContent='⚠ קובץ מוזיקה חסר';musicBtn.classList.add('visible');});
+
 function ui(){ fills.forEach((x,j)=>x.style.width=(j<cur||(j===cur&&!auto))?'100%':'0%');
   dots.forEach((d,j)=>d.classList.toggle('on',j===cur)); countEl.textContent=`${cur+1} / ${N}`;
   prevBtn.disabled=cur===0; nextBtn.disabled=cur===N-1;
@@ -833,6 +894,7 @@ function go(n){
   n=Math.max(0,Math.min(N-1,n)); if(n===cur) return;
   if(navTl&&navTl.isActive()) navTl.progress(1);
   const p=cur, dir=n>p?1:-1, to=slides[n]; cur=n; elapsed=0;
+  syncMusic(n);
   if(p>=0 && slides[p]._reset) slides[p]._reset();          // עצירת וידאו ביציאה מהשקף
   warpDir=dir; warp=p<0?0:1; fxT=fxCfg(S[n]); if(fxT.icons) flung=[];
   to.classList.add('is-active');
