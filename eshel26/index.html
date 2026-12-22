@@ -224,7 +224,8 @@ html,body{font-family:"Heebo","Segoe UI","Noto Sans Hebrew","Arial Hebrew",Arial
 #flash{position:absolute;inset:0;pointer-events:none;z-index:6;opacity:0;
   background:radial-gradient(circle at 50% 45%,rgba(255,255,255,.95) 0%,rgba(255,255,255,.35) 35%,transparent 75%)}
 #confetti{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:7}
-#bars{position:absolute;top:1.2cqw;left:2cqw;right:2cqw;display:flex;gap:.5cqw;z-index:9;direction:rtl}
+#bars{display:none!important;}
+  #bars{position:absolute;top:1.2cqw;left:2cqw;right:2cqw;display:flex;gap:.5cqw;z-index:9;direction:rtl}
 .bar{flex:1;height:.4cqw;background:rgba(255,255,255,.3);border-radius:1cqw;overflow:hidden}
 .bar i{display:block;height:100%;width:0;background:#fff;transition:width .3s}
 #logo{position:absolute;top:2.6cqw;left:2cqw;z-index:8;display:flex;flex-direction:column;align-items:center;
@@ -256,6 +257,15 @@ button:focus-visible{outline:.25cqw solid #ffe600;outline-offset:.2cqw}
 @keyframes drift{to{transform:translate(6%,4%) rotate(6deg)}}
 @keyframes spin{to{transform:rotate(360deg)}}
 @keyframes blink{50%{opacity:0}}
+
+  /* v39: Larger small photos only in the five requested achievement slides.
+     Keep the image grid in its own column; no scaling across text. */
+  .dbody.photo-enlarged{grid-template-columns:minmax(0,1.65fr) minmax(0,1.1fr);gap:2.2cqw;width:97%}
+  .dbody.photo-enlarged .aphotos.n3{height:39cqw;gap:1.1cqw 1cqw;grid-template-rows:minmax(0,1.25fr) minmax(0,1fr)}
+  .dbody.photo-enlarged .aphotos.n3 .pol:nth-child(1){width:78%;max-height:100%}
+  .dbody.photo-enlarged .aphotos.n3 .pol:nth-child(n+2){width:100%;max-height:100%}
+  .dbody.photo-enlarged .aphotos.n3 .pol:nth-child(n+2) .pimg{max-height:11.5cqw}
+  .dbody.photo-enlarged .aphotos.n3 .pol:nth-child(n+2) img.fit-contain{max-height:11.5cqw}
 </style>
 </head>
 <body dir="rtl">
@@ -512,7 +522,8 @@ function html(s){
     const ph = d.photos || [null,null];
     const txt = (it,k) => has(it.text) ? it.text.replace(/(\d[\d,]*%?)/g,'<span class="n">$1</span>')
       : has(it.title) ? `<b>${it.title}</b> ${it.desc||''}` : `<span class="ph">[הישג ${k+1} – משפט קצר]</span>`;
-    return head + `<div class="dbody${ph.length?'':' nophoto'}" dir="rtl" style="--accent:${d.accent}">
+    const enlargePhotos = ['עצמאיים','בריאות וסיעוד','תכנון ואסטרטגיה','מי"א – בית הספר','מי"א – מרכז ידע אשל'].some(n=>d.name.startsWith(n));
+      return head + `<div class="dbody${ph.length?'':' nophoto'}${enlargePhotos && ph.length===3?' photo-enlarged':''}" dir="rtl" style="--accent:${d.accent}">
       <div class="alist${d.items.length>4?' many':''}">${d.items.map((it,k)=>`<div class="arow" dir="rtl"><span class="anum">${String(k+1).padStart(2,'0')}</span><div class="atxt">${txt(it,k)}</div></div>`).join('')}</div>
       ${ph.length?`<div class="aphotos n${ph.length}">${ph.map(p=>`<figure class="pol${p&&p.caption===false?' nocap':''}" data-after="${p&&p.after?p.after:''}"><div class="pimg${p&&has(p.img)?' real':''}">${p&&has(p.img)?`<img src="${p.img}" alt="" onerror="this.style.display='none';this.parentNode.textContent='📷 תמונה חסרה'"${p.fit==='contain'?' class="fit-contain"':''}>`:'📷 תמונה'}</div>
         ${p&&p.caption===false?'':`<figcaption dir="rtl">${PH(p&&p.caption,'[כיתוב לתמונה]')}</figcaption>`}</figure>`).join('')}</div>`:''}</div>`; }
