@@ -32,7 +32,7 @@ fetch('tips.json?v='+Date.now()).then(r=>{if(!r.ok)throw 0;return r.json()}).the
   // ללא תאריך = הכי חדש; אחרת מיון לפי תאריך יורד (מיון יציב שומר את סדר הקובץ בתאריך זהה)
   TIPS=list.map((t,i)=>({...t,_i:i})).sort((a,b)=>((b.date||'9999')>(a.date||'9999')?1:(b.date||'9999')<(a.date||'9999')?-1:a._i-b._i));
   root.innerHTML=TIPS.map((t,i)=>'<article class="card">'+(t.image?'<img class="pic" src="'+esc(t.image)+'" alt="'+esc(t.title)+'" loading="lazy">':'')+
-    '<div class="body">'+(t.date?'<p class="date">'+fmtDate(t.date)+'</p>':'')+'<h2 class="title">'+esc(t.title)+'</h2>'+
+    '<div class="body">'+'<h2 class="title">'+esc(t.title)+'</h2>'+
     '<div class="tip-wrap collapsed"><div class="tip-text">'+waToHtml(t.text)+waToHtml(FOOTER_TXT)+'</div></div>'+
     '<button class="more" type="button" aria-expanded="false">הצג עוד ↓</button><br>'+
     '<button class="copy" type="button" data-i="'+i+'">📋 העתק טכנוטיפ</button><span class="status" aria-live="polite"></span></div></article>').join('');
