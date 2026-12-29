@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head><meta name="MSRAI_Label_c3feb43e-95d4-42a1-ae97-85d136991a95_AI_Disclosure" content="Made with AI">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>הטכנוטיפ - אופיר</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:#f5f7f8;color:#17212b;direction:rtl;text-align:right}.wrap{max-width:1080px;margin:auto;padding:22px 14px 34px}.head{text-align:center;margin-bottom:22px}.head h1{margin:0;color:#174d61;font-size:30px}.head p{margin:6px 0;color:#667782;font-size:17px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,340px));gap:18px;justify-content:center}.card{background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 2px 10px #00000012}.pic{width:100%;max-width:300px;aspect-ratio:1/1;object-fit:cover;display:block;margin:0 auto;background:#e9eef1}.body{padding:16px}.date{font-size:13px;color:#87939b;margin:0 0 4px}.title{font-size:21px;line-height:1.35;margin:0 0 10px}.tip-text{font-size:16px;line-height:1.65;color:#42515c;overflow-wrap:anywhere}.tip-wrap.collapsed{max-height:8.25em;overflow:hidden;position:relative}.tip-wrap.collapsed:after{content:"";position:absolute;left:0;right:0;bottom:0;height:2.2em;background:linear-gradient(transparent,#fff)}.more{border:0;background:none;color:#176b87;font:inherit;font-weight:700;padding:8px 0;cursor:pointer}.tip-text p{margin:0 0 10px}.tip-text a{color:#176b87}.copy{margin-top:16px;border:0;border-radius:999px;background:#e8f3f6;color:#174d61;font-size:15px;font-weight:700;padding:10px 16px;cursor:pointer}.copy:focus,.more:focus{outline:3px solid #8ac7d8;outline-offset:2px}.status{font-size:13px;color:#247447;margin-right:8px}.foot,.msg{text-align:center;color:#87939b;font-size:13px;margin-top:26px}@media(max-width:640px){.wrap{padding:16px 10px 28px}.head h1{font-size:26px}.grid{grid-template-columns:minmax(0,340px);gap:15px}.body{padding:15px}.title{font-size:20px}}
+</style></head>
+<body><main class="wrap"><header class="head"><h1>💡 הטכנוטיפ - אופיר</h1><p>ארכיון הטיפים מקבוצת הווטסאפ</p></header>
+<section class="grid" id="tips"><p class="msg">טוען טיפים…</p></section>
+<p class="foot">הטיפים החדשים ביותר מופיעים ראשונים</p></main>
+<script>
+// התוכן נמצא בקובץ tips.json. אין צורך לערוך את הקובץ הזה כדי להוסיף טיפ.
+const GROUP_URL='https://chat.whatsapp.com/CfwYwXb9WpoKtaIPIfdJKK';
+const FOOTER_TXT='───\n💡 רוצים לקבל טיפים כאלה ישירות לנייד?\nלהצטרפות לקבוצת הטכנוטיפים: '+GROUP_URL+'\n\nטכנוטיפ | אופיר';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function fmtLine(line){
+  const urls=[];
+  let h=esc(line).replace(/https?:\/\/[^\s<]+[^\s<.,;:!?)\]]/g,u=>{urls.push(u);return '\u0000'+(urls.length-1)+'\u0000'});
+  h=h.replace(/\*([^*\n]+)\*/g,'<strong>$1</strong>').replace(/(^|\s)_([^_\n]+)_(?=\s|$)/g,'$1<em>$2</em>').replace(/~([^~\n]+)~/g,'<s>$1</s>');
+  return h.replace(/\u0000(\d+)\u0000/g,(m,i)=>'<a href="'+urls[i]+'" target="_blank" rel="noopener noreferrer">'+urls[i]+'</a>');
+}
+function waToHtml(txt){
+  return String(txt||'').replace(/\r/g,'').split(/\n\s*\n/).map(p=>p.trim()).filter(Boolean)
+    .map(p=>'<p>'+p.split('\n').map(l=>fmtLine(l.trim())).join('<br>')+'</p>').join('');
+}
+
+const root=document.getElementById('tips');
+const fmtDate=d=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(d||'');return m?(+m[3])+'.'+(+m[2])+'.'+m[1]:''};
+let TIPS=[];
+fetch('tips.json?v='+Date.now()).then(r=>{if(!r.ok)throw 0;return r.json()}).then(list=>{
+  // ללא תאריך = הכי חדש; אחרת מיון לפי תאריך יורד (מיון יציב שומר את סדר הקובץ בתאריך זהה)
+  TIPS=list.map((t,i)=>({...t,_i:i})).sort((a,b)=>((b.date||'9999')>(a.date||'9999')?1:(b.date||'9999')<(a.date||'9999')?-1:a._i-b._i));
+  root.innerHTML=TIPS.map((t,i)=>'<article class="card">'+(t.image?'<img class="pic" src="'+esc(t.image)+'" alt="'+esc(t.title)+'" loading="lazy">':'')+
+    '<div class="body">'+(t.date?'<p class="date">'+fmtDate(t.date)+'</p>':'')+'<h2 class="title">'+esc(t.title)+'</h2>'+
+    '<div class="tip-wrap collapsed"><div class="tip-text">'+waToHtml(t.text)+waToHtml(FOOTER_TXT)+'</div></div>'+
+    '<button class="more" type="button" aria-expanded="false">הצג עוד ↓</button><br>'+
+    '<button class="copy" type="button" data-i="'+i+'">📋 העתק טכנוטיפ</button><span class="status" aria-live="polite"></span></div></article>').join('');
+}).catch(()=>{root.innerHTML='<p class="msg">לא ניתן לטעון את הטיפים כרגע.</p>'});
+root.addEventListener('click',async e=>{
+  const more=e.target.closest('.more');
+  if(more){const wrap=more.closest('.body').querySelector('.tip-wrap'),open=wrap.classList.toggle('collapsed')===false;more.textContent=open?'הצג פחות ↑':'הצג עוד ↓';more.setAttribute('aria-expanded',String(open));return}
+  const b=e.target.closest('.copy');if(!b)return;
+  const t=TIPS[+b.dataset.i],status=b.nextElementSibling;
+  // מעתיק בפורמט ווטסאפ (*מודגש*), מוכן להדבקה בקבוצה
+  const value='*'+t.title+'*\n\n'+t.text+'\n\n'+FOOTER_TXT;let ok=false;
+  try{await navigator.clipboard.writeText(value);ok=true}catch(err){const x=document.createElement('textarea');x.value=value;x.style.position='fixed';x.style.opacity='0';document.body.appendChild(x);x.select();try{ok=document.execCommand('copy')}catch(_){}x.remove()}
+  status.textContent=ok?'✓ הועתק!':'לא ניתן להעתיק אוטומטית';setTimeout(()=>status.textContent='',1800);
+});
+</script></body></html>
